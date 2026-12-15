@@ -3,6 +3,7 @@ export type Timestamp = string
 
 export interface Profile {
   id: UUID
+  email: string
   full_name: string
   phone: string | null
   avatar_url: string | null
