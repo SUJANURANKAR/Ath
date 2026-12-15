@@ -88,24 +88,55 @@ export interface CommunityPost {
   updated_at: Timestamp
 }
 
-type TableDefinition<Row, Insert, Update = Partial<Row>> = {
+type Table<Row, Insert, Update> = {
   Row: Row
   Insert: Insert
   Update: Update
   Relationships: []
 }
 
-export interface Database {
+type GeneratedInsert<Row, Generated extends keyof Row> =
+  Omit<Row, Generated> & Partial<Pick<Row, Generated>>
+
+export type Database = {
   public: {
     Tables: {
-      profiles: TableDefinition<Profile, Omit<Profile, 'created_at' | 'updated_at'> & Partial<Pick<Profile, 'created_at' | 'updated_at'>>>
-      sports: TableDefinition<Sport, Omit<Sport, 'id' | 'created_at'> & Partial<Pick<Sport, 'id' | 'created_at'>>>
-      teams: TableDefinition<Team, Omit<Team, 'id' | 'created_at'> & Partial<Pick<Team, 'id' | 'created_at'>>>
-      team_members: TableDefinition<TeamMember, TeamMember>
-      tournaments: TableDefinition<Tournament, Omit<Tournament, 'id' | 'created_at'> & Partial<Pick<Tournament, 'id' | 'created_at'>>>
-      matches: TableDefinition<Match, Omit<Match, 'id' | 'created_at'> & Partial<Pick<Match, 'id' | 'created_at'>>>
-      venues: TableDefinition<Venue, Omit<Venue, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<Venue, 'id' | 'created_at' | 'updated_at'>>>
-      community_posts: TableDefinition<CommunityPost, Omit<CommunityPost, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<CommunityPost, 'id' | 'created_at' | 'updated_at'>>>
+      profiles: Table<
+        Profile,
+        GeneratedInsert<Profile, 'created_at' | 'updated_at'>,
+        Partial<Profile>
+      >
+      sports: Table<
+        Sport,
+        GeneratedInsert<Sport, 'id' | 'created_at'>,
+        Partial<Sport>
+      >
+      teams: Table<
+        Team,
+        GeneratedInsert<Team, 'id' | 'created_at'>,
+        Partial<Team>
+      >
+      team_members: Table<TeamMember, TeamMember, Partial<TeamMember>>
+      tournaments: Table<
+        Tournament,
+        GeneratedInsert<Tournament, 'id' | 'created_at'>,
+        Partial<Tournament>
+      >
+      matches: Table<
+        Match,
+        GeneratedInsert<Match, 'id' | 'created_at'>,
+        Partial<Match>
+      >
+      venues: Table<
+        Venue,
+        GeneratedInsert<Venue, 'id' | 'created_at' | 'updated_at'>,
+        Partial<Venue>
+      >
+      community_posts: Table<
+        CommunityPost,
+        GeneratedInsert<CommunityPost, 'id' | 'created_at' | 'updated_at'>,
+        Partial<CommunityPost>
+      >
     }
     Views: Record<string, never>
     Functions: Record<string, never>
