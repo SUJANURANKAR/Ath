@@ -1,9 +1,10 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/common/ProtectedRoute'
+import RoleProtectedRoute from './components/common/RoleProtectedRoute'
 import AppLayout from './layouts/AppLayout'
 import AuthLayout from './layouts/AuthLayout'
-import LoginPage from './pages/auth/LoginPage'
+import RoleLoginPage from './pages/auth/RoleLoginPage'
 import SignupPage from './pages/auth/SignupPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import TeamsPage from './pages/teams/TeamsPage'
@@ -13,24 +14,36 @@ import VenuesPage from './pages/venues/VenuesPage'
 import CommunityPage from './pages/community/CommunityPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
+import PortalHomePage from './pages/PortalHomePage'
 
 function AppRoutes() {
   return (
     <Routes>
       <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPage />} />
+        <Route path="/login" element={<Navigate to="/player/login" replace />} />
+        <Route path="/admin/login" element={<RoleLoginPage />} />
+        <Route path="/venue/login" element={<RoleLoginPage />} />
+        <Route path="/player/login" element={<RoleLoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="/teams" element={<TeamsPage />} />
-          <Route path="/tournaments" element={<TournamentsPage />} />
-          <Route path="/matches" element={<MatchesPage />} />
-          <Route path="/venues" element={<VenuesPage />} />
-          <Route path="/community" element={<CommunityPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
+        <Route element={<RoleProtectedRoute allowedRoles={['player']} />}>
+          <Route element={<AppLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="/teams" element={<TeamsPage />} />
+            <Route path="/tournaments" element={<TournamentsPage />} />
+            <Route path="/matches" element={<MatchesPage />} />
+            <Route path="/venues" element={<VenuesPage />} />
+            <Route path="/community" element={<CommunityPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
+        </Route>
+        <Route element={<RoleProtectedRoute allowedRoles={['admin']} />}>
+          <Route path="/admin" element={<PortalHomePage portal="admin" />} />
+        </Route>
+        <Route element={<RoleProtectedRoute allowedRoles={['venue_manager']} />}>
+          <Route path="/venue" element={<PortalHomePage portal="venue" />} />
         </Route>
       </Route>
 
