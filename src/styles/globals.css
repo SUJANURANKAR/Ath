@@ -124,3 +124,7 @@
 .account-choice small{font-size:10px;line-height:1.45;color:#929db0}
 .account-choice-note{font-size:10px;line-height:1.5;color:#8b6a32;background:#fff8e9;border:1px solid #f2e4c3;padding:9px 10px;border-radius:7px;margin:9px 0 0}
 @media(max-width:390px){.account-choice-options{grid-template-columns:1fr}}
+
+.login-portal-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 20px}
+.login-portal-option{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:1px solid #e4e9f1;border-radius:8px;color:#64728a;text-decoration:none;font-size:11px;font-weight:700;background:#fff}
+.login-portal-option:hover,.login-portal-option.active{border-color:#3268e9;background:#f1f5ff;color:#3268e9}
