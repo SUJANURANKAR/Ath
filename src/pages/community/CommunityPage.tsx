@@ -1,0 +1,1 @@
+export default function CommunityPage(){return <section className="page-heading"><div><div className="eyebrow">CONNECT & SHARE</div><h1>Community</h1><p>Join sports communities and share updates with players.</p></div><button className="button-primary">Create post</button></section>}
