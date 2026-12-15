@@ -32,7 +32,7 @@ create table if not exists public.profiles (
   role text not null default 'player'
     check (role in ('admin', 'venue_manager', 'player')),
   requested_role text not null default 'player'
-    check (requested_role in ('player', 'venue_manager')),
+    check (requested_role in ('player', 'venue_manager', 'admin')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -203,8 +203,11 @@ begin
     coalesce(new.email, ''),
     resolved_name,
     'player',
-    case when new.raw_user_meta_data ->> 'requested_role' = 'venue_manager'
-      then 'venue_manager' else 'player' end
+    case
+      when new.raw_user_meta_data ->> 'requested_role' in ('venue_manager', 'admin')
+        then new.raw_user_meta_data ->> 'requested_role'
+      else 'player'
+    end
   )
   on conflict (id) do update
     set email = excluded.email;
