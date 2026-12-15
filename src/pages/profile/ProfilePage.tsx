@@ -1,0 +1,2 @@
+import { useAuth } from '../../context/AuthContext'
+export default function ProfilePage(){const {user}=useAuth();return <section className="page-heading"><div><div className="eyebrow">YOUR PLAYER ACCOUNT</div><h1>Profile</h1><p>{user?.email}</p></div></section>}
