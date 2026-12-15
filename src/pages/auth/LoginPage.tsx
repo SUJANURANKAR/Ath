@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { isSupabaseConfigured, supabase } from '../../lib/supabase'
 
@@ -46,10 +46,7 @@ export default function LoginPage() {
     }
   }
 
-  if (user) {
-    navigate('/', { replace: true })
-    return null
-  }
+  if (user) return <Navigate to="/" replace />
 
   return (
     <div className="auth-card">
