@@ -1,55 +1,92 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ShieldCheck, Users, Building2, RefreshCw } from 'lucide-react'
+import { ShieldCheck, Users, Building2, RefreshCw, Check, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabase'
-import type { Profile } from '../../types/database'
+import type { Profile, Venue } from '../../types/database'
 
 type ManagedRole = 'player' | 'venue_manager'
+type ReviewStatus = 'approved' | 'rejected'
+const venueStatusLabel: Record<Venue['status'], string> = {
+  draft: 'Draft',
+  pending: 'Pending',
+  approved: 'Approved',
+  rejected: 'Rejected',
+}
 
 export default function AdminDashboard() {
   const { user, signOut } = useAuth()
   const [profiles, setProfiles] = useState<Profile[]>([])
+  const [venues, setVenues] = useState<Venue[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  const loadProfiles = useCallback(async () => {
+  const loadDashboard = useCallback(async () => {
     if (!supabase) return
     setLoading(true)
     setError('')
-    const { data, error: queryError } = await supabase
-      .from('profiles')
-      .select('*')
-      .order('created_at', { ascending: false })
-    if (queryError) setError(queryError.message)
-    else setProfiles((data ?? []) as Profile[])
+    const [profileResult, venueResult] = await Promise.all([
+      supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+      supabase.from('venues').select('*').order('created_at', { ascending: false }),
+    ])
+    if (profileResult.error) setError(profileResult.error.message)
+    else setProfiles((profileResult.data ?? []) as Profile[])
+    if (venueResult.error) setError(venueResult.error.message)
+    else setVenues((venueResult.data ?? []) as Venue[])
     setLoading(false)
   }, [])
 
-  useEffect(() => { void loadProfiles() }, [loadProfiles])
+  useEffect(() => { void loadDashboard() }, [loadDashboard])
 
   async function changeRole(profile: Profile, role: ManagedRole) {
     if (!supabase || profile.id === user?.id) return
     setBusyId(profile.id)
     setMessage('')
     setError('')
-    const { error: updateError } = await supabase.from('profiles').update({ role }).eq('id', profile.id)
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({ role })
+      .eq('id', profile.id)
     if (updateError) setError(updateError.message)
     else {
       setMessage(`${profile.full_name} is now ${role === 'venue_manager' ? 'a venue manager' : 'a player'}.`)
-      await loadProfiles()
+      await loadDashboard()
+    }
+    setBusyId(null)
+  }
+
+  async function reviewVenue(venue: Venue, status: ReviewStatus) {
+    if (!supabase) return
+    setBusyId(venue.id)
+    setMessage('')
+    setError('')
+
+    // Deliberately update only status; the database trigger rejects other changes.
+    const { error: updateError } = await supabase
+      .from('venues')
+      .update({ status })
+      .eq('id', venue.id)
+
+    if (updateError) setError(updateError.message)
+    else {
+      setMessage(`${venue.venue_name} marked ${status}.`)
+      await loadDashboard()
     }
     setBusyId(null)
   }
 
   const venueManagers = profiles.filter(profile => profile.role === 'venue_manager').length
   const players = profiles.filter(profile => profile.role === 'player').length
+  const orderedVenues = [...venues].sort((a, b) =>
+    (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)
+    || b.created_at.localeCompare(a.created_at)
+  )
 
   return (
     <div className="page-container portal-page">
       <div className="page-heading">
-        <div><div className="eyebrow">PLATFORM CONTROL</div><h1>Admin dashboard</h1><p>Manage AthletiQ accounts and platform access.</p></div>
+        <div><div className="eyebrow">PLATFORM CONTROL</div><h1>Admin dashboard</h1><p>Manage AthletiQ accounts, venues and platform access.</p></div>
         <button className="button-secondary" onClick={() => void signOut()}>Sign out</button>
       </div>
       <div className="stats-grid">
@@ -58,18 +95,65 @@ export default function AdminDashboard() {
         <article className="stat-card"><span className="stat-icon"><Building2 size={18}/></span><small>Venue managers</small><strong>{venueManagers}</strong></article>
         <article className="stat-card"><span className="stat-icon"><ShieldCheck size={18}/></span><small>Your access</small><strong>Admin</strong></article>
       </div>
+
+      {message && <p className="form-success" role="status">{message}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+
       <section className="content-card">
-        <div className="card-heading"><div><h2>User and role management</h2><p className="muted-note">Only administrators can change account roles. Your own account is locked here.</p></div><button className="button-secondary" onClick={() => void loadProfiles()}><RefreshCw size={14}/> Refresh</button></div>
-        {message && <p className="form-success" role="status">{message}</p>}
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="card-heading">
+          <div><h2>Venue Approval Queue</h2><p className="muted-note">Pending submissions appear first. Review venue details before approving or rejecting.</p></div>
+          <button className="button-secondary" onClick={() => void loadDashboard()}><RefreshCw size={14}/> Refresh</button>
+        </div>
+        {loading ? <div className="empty-panel">Loading venue submissions…</div> : orderedVenues.length === 0 ? <div className="empty-panel">No venue listings found.</div> : (
+          <div className="venue-dashboard-grid">
+            {orderedVenues.map(venue => (
+              <article className="content-card venue-summary" key={venue.id}>
+                <div className="card-heading">
+                  <h2>{venue.venue_name}</h2>
+                  <span className={`venue-status-badge status-${venue.status}`}>{venueStatusLabel[venue.status]}</span>
+                </div>
+                <p>{venue.address}, {venue.city}{venue.postal_code ? ` · ${venue.postal_code}` : ''}</p>
+                <small>{venue.description || 'No description added.'}</small>
+                <small>Owner: {profiles.find(profile => profile.id === venue.owner_id)?.full_name ?? venue.owner_id}</small>
+                {venue.status === 'pending' && (
+                  <div className="venue-form-actions">
+                    <button className="button-primary" disabled={busyId === venue.id} onClick={() => void reviewVenue(venue, 'approved')}><Check size={14}/> Approve</button>
+                    <button className="button-danger" disabled={busyId === venue.id} onClick={() => void reviewVenue(venue, 'rejected')}><X size={14}/> Reject</button>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="content-card">
+        <div className="card-heading">
+          <div><h2>User and role management</h2><p className="muted-note">Only administrators can change account roles. Your own account is locked here.</p></div>
+        </div>
         {loading ? <div className="empty-panel">Loading accounts…</div> : profiles.length === 0 ? <div className="empty-panel">No accounts found.</div> : (
-          <div className="portal-table-wrap"><table className="portal-table"><thead><tr><th>Name</th><th>Email</th><th>Requested account</th><th>Current role</th><th>Change access</th></tr></thead><tbody>
-            {profiles.map(profile => <tr key={profile.id}><td>{profile.full_name}</td><td>{profile.email}</td><td>{profile.requested_role === 'venue_manager' ? <span className="status-tag">Venue request</span> : profile.requested_role === 'admin' ? <span className="status-tag">Admin request</span> : <span className="muted-note">Player</span>}</td><td><span className="status-tag">{profile.role.replace('_', ' ')}</span></td><td>
-              {profile.role === 'admin' ? <span className="muted-note">Administrator</span> : <select aria-label={`Role for ${profile.full_name}`} value={profile.role} disabled={busyId === profile.id || profile.id === user?.id} onChange={event => void changeRole(profile, event.target.value as ManagedRole)}>
-                <option value="player">Player</option><option value="venue_manager">Venue manager</option>
-              </select>}
-            </td></tr>)}
-          </tbody></table></div>
+          <div className="portal-table-wrap">
+            <table className="portal-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Requested account</th><th>Current role</th><th>Change access</th></tr></thead>
+              <tbody>
+                {profiles.map(profile => (
+                  <tr key={profile.id}>
+                    <td>{profile.full_name}</td>
+                    <td>{profile.email}</td>
+                    <td>{profile.requested_role === 'venue_manager' ? <span className="status-tag">Venue request</span> : profile.requested_role === 'admin' ? <span className="status-tag">Admin request</span> : <span className="muted-note">Player</span>}</td>
+                    <td><span className="status-tag">{profile.role.replace('_', ' ')}</span></td>
+                    <td>
+                      {profile.role === 'admin' ? <span className="muted-note">Administrator</span> : (
+                        <select aria-label={`Role for ${profile.full_name}`} value={profile.role} disabled={busyId === profile.id || profile.id === user?.id} onChange={event => void changeRole(profile, event.target.value as ManagedRole)}>
+                          <option value="player">Player</option><option value="venue_manager">Venue manager</option>
+                        </select>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>
