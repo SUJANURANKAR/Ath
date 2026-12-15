@@ -1,8 +1,74 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Building2, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+
+type AccountChoice = 'player' | 'venue_manager'
+
 export default function SignupPage() {
- const [name,setName]=useState('');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [message,setMessage]=useState('');const [busy,setBusy]=useState(false)
- async function submit(e:FormEvent){e.preventDefault();if(!supabase){setMessage('Configure Supabase credentials in .env.local.');return}setBusy(true);const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});setBusy(false);setMessage(error?error.message:'Account created. Check your email if confirmation is enabled.')}
- return <div className="auth-card"><div className="auth-eyebrow">JOIN THE COMMUNITY</div><h2>Create your account</h2><p className="auth-subtitle">Build your profile and get in the game.</p><form onSubmit={submit} className="auth-form"><label>Full name<input value={name} onChange={e=>setName(e.target.value)} required placeholder="Your name"/></label><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} placeholder="At least 6 characters"/></label>{message&&<p className="form-error">{message}</p>}<button className="button-primary" disabled={busy}>{busy?'Creating account…':'Create account'}</button></form><p className="auth-switch">Already registered? <Link to="/login">Log in</Link></p></div>
+  const [accountChoice, setAccountChoice] = useState<AccountChoice>('player')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [isError, setIsError] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!supabase) {
+      setIsError(true)
+      setMessage('Configure Supabase credentials in .env.local.')
+      return
+    }
+    setBusy(true)
+    setMessage('')
+    setIsError(false)
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { data: { full_name: name.trim(), requested_role: accountChoice } },
+    })
+    setBusy(false)
+    if (error) {
+      setIsError(true)
+      setMessage(error.message)
+    } else {
+      setMessage(accountChoice === 'venue_manager'
+        ? 'Account created. Your venue manager request is awaiting administrator approval. Your account remains a player until approved.'
+        : 'Player account created. Check your email if confirmation is enabled.')
+    }
+  }
+
+  return (
+    <div className="auth-card">
+      <div className="auth-eyebrow">JOIN THE COMMUNITY</div>
+      <h2>Create your account</h2>
+      <p className="auth-subtitle">Choose how you want to use AthletiQ.</p>
+      <form onSubmit={submit} className="auth-form">
+        <fieldset className="account-choice-group">
+          <legend>I want to join as</legend>
+          <div className="account-choice-options">
+            <button type="button" className={accountChoice === 'player' ? 'account-choice selected' : 'account-choice'}
+              aria-pressed={accountChoice === 'player'} onClick={() => setAccountChoice('player')}>
+              <Users size={20} />
+              <span><b>Player</b><small>Find teams, play matches and join tournaments.</small></span>
+            </button>
+            <button type="button" className={accountChoice === 'venue_manager' ? 'account-choice selected' : 'account-choice'}
+              aria-pressed={accountChoice === 'venue_manager'} onClick={() => setAccountChoice('venue_manager')}>
+              <Building2 size={20} />
+              <span><b>Venue</b><small>List and manage your sports facilities.</small></span>
+            </button>
+          </div>
+          {accountChoice === 'venue_manager' && <p className="account-choice-note">Venue manager access requires administrator approval. Choosing Venue submits a request; it does not grant elevated permissions.</p>}
+        </fieldset>
+        <label>Full name<input value={name} onChange={event => setName(event.target.value)} required placeholder="Your name" autoComplete="name" /></label>
+        <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="you@example.com" autoComplete="email" /></label>
+        <label>Password<input type="password" value={password} onChange={event => setPassword(event.target.value)} required minLength={6} placeholder="At least 6 characters" autoComplete="new-password" /></label>
+        {message && <p className={isError ? 'form-error' : 'form-success'} role={isError ? 'alert' : 'status'}>{message}</p>}
+        <button className="button-primary" type="submit" disabled={busy}>{busy ? 'Creating account…' : accountChoice === 'venue_manager' ? 'Request venue account' : 'Create player account'}</button>
+      </form>
+      <p className="auth-switch">Already registered? <Link to="/player/login">Log in</Link></p>
+    </div>
+  )
 }
