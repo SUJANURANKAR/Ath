@@ -125,7 +125,7 @@ export type Database = {
       }
       team_members: {
         Row: TeamMember
-        Insert: TeamMember
+        Insert: Omit<TeamMember, 'joined_at'> & Partial<Pick<TeamMember, 'joined_at'>>
         Update: Partial<TeamMember>
         Relationships: []
       }
