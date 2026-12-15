@@ -33,9 +33,9 @@ export default function VenuesPage() {
 
   return <>
     <section className="page-heading"><div><div className="eyebrow">PLAY NEAR YOU</div><h1>Discover venues</h1><p>Explore sports facilities approved by AthletiQ.</p></div></section>
-    <section className="content-card venue-discovery-filters">
+    <section className="venue-discovery-filters">
       <label className="search-field"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search venue, facility or location…" aria-label="Search venues"/></label>
-      <label className="venue-city-filter">City<select value={city} onChange={e => setCity(e.target.value)}><option value="all">All cities</option>{cities.map(item => <option key={item} value={item}>{item}</option>)}</select></label>
+      <label className="venue-city-filter"><span>City</span><select value={city} onChange={e => setCity(e.target.value)} aria-label="Filter venues by city"><option value="all">All cities</option>{cities.map(item => <option key={item} value={item}>{item}</option>)}</select></label>
     </section>
     {error && <p className="form-error" role="alert">{error}</p>}
     {loading ? <div className="content-card empty-panel">Loading approved venues…</div> : filtered.length ? <section className="team-grid">{filtered.map(venue => <article className="content-card team-card venue-discovery-card" key={venue.id}>
