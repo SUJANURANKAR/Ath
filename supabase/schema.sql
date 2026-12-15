@@ -147,63 +147,40 @@ create table if not exists public.community_posts (
 
 -- ---------------------------------------------------------------------------
 -- Enforce role-specific venue lifecycle transitions even if a client bypasses the UI.
+-- Enforce role-specific venue lifecycle transitions even if a client bypasses the UI.
 create or replace function public.enforce_venue_workflow()
-returns trigger
-language plpgsql
-set search_path = ''
+returns trigger language plpgsql set search_path = ''
 as $$
-declare
-  actor_role text;
+declare actor_role text;
 begin
-  if current_user in ('postgres', 'service_role', 'supabase_admin') then
-    return new;
-  end if;
-
-  select p.role into actor_role
-  from public.profiles p
-  where p.id = auth.uid();
-
+  if current_user in ('postgres','service_role','supabase_admin') then return new; end if;
+  select p.role into actor_role from public.profiles p where p.id = auth.uid();
   if actor_role = 'admin' then
-    if tg_op = 'INSERT' then
-      raise exception 'Administrators review venues; venue managers create listings'
-        using errcode = '42501';
-    end if;
-    if new.status not in ('approved', 'rejected') then
-      raise exception 'Administrators may only set venue status to approved or rejected'
-        using errcode = '42501';
+    if tg_op = 'INSERT' then raise exception 'Venue managers create venue listings' using errcode='42501'; end if;
+    if new.status not in ('approved','rejected') then raise exception 'Admins may only approve or reject venues' using errcode='42501'; end if;
+    if (to_jsonb(new) - 'status' - 'updated_at') is distinct from (to_jsonb(old) - 'status' - 'updated_at') then
+      raise exception 'Admins may only change venue approval status' using errcode='42501';
     end if;
     return new;
   elsif actor_role = 'venue_manager' then
     if tg_op = 'INSERT' then
-      if new.owner_id is distinct from auth.uid() or new.status not in ('draft', 'pending') then
-        raise exception 'Venue managers may only create their own draft or pending venues'
-          using errcode = '42501';
+      if new.owner_id is distinct from auth.uid() or new.status not in ('draft','pending') then
+        raise exception 'Venue managers may only create their own draft or pending venues' using errcode='42501';
       end if;
     else
       if old.owner_id is distinct from auth.uid() or new.owner_id is distinct from auth.uid() then
-        raise exception 'Venue managers may only modify their own venues'
-          using errcode = '42501';
+        raise exception 'Venue managers may only modify their own venues' using errcode='42501';
       end if;
-      if new.status not in ('draft', 'pending') then
-        raise exception 'Venue managers may only set status to draft or pending'
-          using errcode = '42501';
-      end if;
-      if old.status = 'approved' then
-        raise exception 'Approved venues cannot be modified by venue managers'
-          using errcode = '42501';
-      end if;
+      if old.status = 'approved' then raise exception 'Approved venues cannot be modified by venue managers' using errcode='42501'; end if;
+      if new.status not in ('draft','pending') then raise exception 'Venue managers may only set draft or pending status' using errcode='42501'; end if;
     end if;
     return new;
   end if;
-
-  raise exception 'Only venue managers and administrators may modify venues'
-    using errcode = '42501';
+  raise exception 'Only venue managers and administrators may modify venues' using errcode='42501';
 end;
 $$;
-
 drop trigger if exists trg_enforce_venue_workflow on public.venues;
-create trigger trg_enforce_venue_workflow
-before insert or update on public.venues
+create trigger trg_enforce_venue_workflow before insert or update on public.venues
 for each row execute function public.enforce_venue_workflow();
 
 -- updated_at trigger
