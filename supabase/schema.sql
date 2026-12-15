@@ -29,6 +29,8 @@ create table if not exists public.profiles (
   bio text,
   skill_level text not null default 'beginner'
     check (skill_level in ('beginner', 'intermediate', 'advanced', 'professional')),
+  role text not null default 'player'
+    check (role in ('admin', 'venue_manager', 'player')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -193,8 +195,8 @@ begin
     'New Player'
   );
 
-  insert into public.profiles (id, email, full_name)
-  values (new.id, coalesce(new.email, ''), resolved_name)
+  insert into public.profiles (id, email, full_name, role)
+  values (new.id, coalesce(new.email, ''), resolved_name, 'player')
   on conflict (id) do update
     set email = excluded.email;
 
@@ -206,6 +208,68 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+-- ---------------------------------------------------------------------------
+-- Trusted profile role assignment
+-- ---------------------------------------------------------------------------
+
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  caller_is_admin boolean := false;
+  trusted_database_context boolean := current_user in ('postgres', 'service_role', 'supabase_admin');
+begin
+  if trusted_database_context then
+    return new;
+  end if;
+
+  if auth.uid() is not null then
+    select exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.role = 'admin'
+    ) into caller_is_admin;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.role <> 'player' and not caller_is_admin then
+      raise exception 'Only an existing administrator can assign elevated profile roles'
+        using errcode = '42501';
+    end if;
+    return new;
+  end if;
+
+  if new.role is distinct from old.role and not caller_is_admin then
+    raise exception 'Only an existing administrator can change profile roles'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$;
+
+drop trigger if exists trg_protect_profile_role on public.profiles;
+create trigger trg_protect_profile_role
+before insert or update of role on public.profiles
+for each row execute function public.protect_profile_role();
+
+drop policy if exists "profiles_update_admin" on public.profiles;
+create policy "profiles_update_admin"
+on public.profiles for update to authenticated
+using (
+  exists (
+    select 1 from public.profiles actor
+    where actor.id = (select auth.uid()) and actor.role = 'admin'
+  )
+)
+with check (
+  exists (
+    select 1 from public.profiles actor
+    where actor.id = (select auth.uid()) and actor.role = 'admin'
+  )
+);
 
 -- ---------------------------------------------------------------------------
 -- Indexes
