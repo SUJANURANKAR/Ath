@@ -10,6 +10,7 @@ export interface Profile extends Record<string, unknown> {
   city: string | null
   bio: string | null
   skill_level: 'beginner' | 'intermediate' | 'advanced' | 'professional'
+  role: 'admin' | 'venue_manager' | 'player'
   created_at: Timestamp
   updated_at: Timestamp
 }
@@ -100,8 +101,8 @@ export type Database = {
     Tables: {
       profiles: {
         Row: Profile
-        Insert: Omit<Profile, 'created_at' | 'updated_at'>
-          & Partial<Pick<Profile, 'created_at' | 'updated_at'>>
+        Insert: Omit<Profile, 'created_at' | 'updated_at' | 'role'>
+          & Partial<Pick<Profile, 'created_at' | 'updated_at' | 'role'>>
         Update: Partial<Profile>
         Relationships: []
       }
