@@ -128,3 +128,14 @@
 .login-portal-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 20px}
 .login-portal-option{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:1px solid #e4e9f1;border-radius:8px;color:#64728a;text-decoration:none;font-size:11px;font-weight:700;background:#fff}
 .login-portal-option:hover,.login-portal-option.active{border-color:#3268e9;background:#f1f5ff;color:#3268e9}
+
+
+/* Venue discovery filters: aligned desktop controls with a clean mobile stack. */
+.venue-discovery-filters{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:18px;background:#fff;border:1px solid #e9edf4;border-radius:12px;box-shadow:0 2px 9px #1b2b4a06}
+.venue-discovery-filters .search-field{display:flex;align-items:center;gap:9px;flex:1;min-width:220px;width:auto;height:42px;padding:0 12px;border:1px solid #e4e9f1;border-radius:8px;background:#fff;color:#98a3b4}
+.venue-discovery-filters .search-field input{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#283650;font:inherit;font-size:12px}
+.venue-discovery-filters .search-field input::placeholder{color:#a2adbd}
+.venue-city-filter{display:flex;align-items:center;gap:9px;flex:0 0 auto;color:#64728a;font-size:11px;font-weight:700}
+.venue-city-filter select{height:42px;min-width:150px;padding:0 34px 0 12px;border:1px solid #e4e9f1;border-radius:8px;background:#fff;color:#34445f;font:inherit;font-size:12px;cursor:pointer;outline:0}
+.venue-city-filter select:focus,.venue-discovery-filters .search-field:focus-within{border-color:#7da0ef;box-shadow:0 0 0 3px #3268e914}
+@media(max-width:560px){.venue-discovery-filters{align-items:stretch;flex-direction:column;gap:10px;padding:12px}.venue-discovery-filters .search-field{width:100%;min-width:0;flex:auto}.venue-city-filter{justify-content:space-between}.venue-city-filter select{flex:1;min-width:0}}
