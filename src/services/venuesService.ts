@@ -10,6 +10,10 @@ export async function listApprovedVenues(): Promise<Venue[]> {
   return data ?? []
 }
 
+// Backward-compatible name used by the Matches and Tournaments pages.
+// This still returns approved venues only; there is no legacy 'active' status.
+export const listActiveVenues = listApprovedVenues
+
 export async function listOwnedVenues(ownerId: string): Promise<Venue[]> {
   if (!supabase) throw new Error('Supabase is not configured.')
   const { data, error } = await supabase.from('venues').select('*').eq('owner_id', ownerId).order('created_at', { ascending: false })
