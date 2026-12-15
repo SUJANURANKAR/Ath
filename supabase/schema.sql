@@ -56,8 +56,8 @@ create table if not exists public.venues (
   address text not null,
   city text not null,
   postal_code text,
-  status text not null default 'active'
-    check (status in ('active', 'inactive', 'under_review')),
+  status text not null default 'draft'
+    check (status in ('draft', 'pending', 'approved', 'rejected')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -146,6 +146,66 @@ create table if not exists public.community_posts (
 );
 
 -- ---------------------------------------------------------------------------
+-- Enforce role-specific venue lifecycle transitions even if a client bypasses the UI.
+create or replace function public.enforce_venue_workflow()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  actor_role text;
+begin
+  if current_user in ('postgres', 'service_role', 'supabase_admin') then
+    return new;
+  end if;
+
+  select p.role into actor_role
+  from public.profiles p
+  where p.id = auth.uid();
+
+  if actor_role = 'admin' then
+    if tg_op = 'INSERT' then
+      raise exception 'Administrators review venues; venue managers create listings'
+        using errcode = '42501';
+    end if;
+    if new.status not in ('approved', 'rejected') then
+      raise exception 'Administrators may only set venue status to approved or rejected'
+        using errcode = '42501';
+    end if;
+    return new;
+  elsif actor_role = 'venue_manager' then
+    if tg_op = 'INSERT' then
+      if new.owner_id is distinct from auth.uid() or new.status not in ('draft', 'pending') then
+        raise exception 'Venue managers may only create their own draft or pending venues'
+          using errcode = '42501';
+      end if;
+    else
+      if old.owner_id is distinct from auth.uid() or new.owner_id is distinct from auth.uid() then
+        raise exception 'Venue managers may only modify their own venues'
+          using errcode = '42501';
+      end if;
+      if new.status not in ('draft', 'pending') then
+        raise exception 'Venue managers may only set status to draft or pending'
+          using errcode = '42501';
+      end if;
+      if old.status = 'approved' then
+        raise exception 'Approved venues cannot be modified by venue managers'
+          using errcode = '42501';
+      end if;
+    end if;
+    return new;
+  end if;
+
+  raise exception 'Only venue managers and administrators may modify venues'
+    using errcode = '42501';
+end;
+$$;
+
+drop trigger if exists trg_enforce_venue_workflow on public.venues;
+create trigger trg_enforce_venue_workflow
+before insert or update on public.venues
+for each row execute function public.enforce_venue_workflow();
+
 -- updated_at trigger
 -- ---------------------------------------------------------------------------
 
@@ -356,27 +416,67 @@ create policy "communities_delete_creator"
 on public.communities for delete to authenticated
 using (created_by = (select auth.uid()));
 
--- Venues: active listings are public; owners manage their own venues.
+-- Venues: players see approved listings only; venue managers manage their own;
+-- administrators review all venues.
 drop policy if exists "venues_read_active_or_owner" on public.venues;
-create policy "venues_read_active_or_owner"
-on public.venues for select to anon, authenticated
-using (status = 'active' or owner_id = (select auth.uid()));
-
 drop policy if exists "venues_insert_owner" on public.venues;
-create policy "venues_insert_owner"
-on public.venues for insert to authenticated
-with check (owner_id = (select auth.uid()));
-
 drop policy if exists "venues_update_owner" on public.venues;
-create policy "venues_update_owner"
-on public.venues for update to authenticated
-using (owner_id = (select auth.uid()))
-with check (owner_id = (select auth.uid()));
-
 drop policy if exists "venues_delete_owner" on public.venues;
-create policy "venues_delete_owner"
+drop policy if exists venues_player_read_approved on public.venues;
+drop policy if exists venues_manager_read_own on public.venues;
+drop policy if exists venues_admin_read_all on public.venues;
+drop policy if exists venues_manager_insert_own on public.venues;
+drop policy if exists venues_manager_update_own on public.venues;
+drop policy if exists venues_manager_delete_own on public.venues;
+drop policy if exists venues_admin_update_status on public.venues;
+
+create policy venues_player_read_approved
+on public.venues for select to authenticated
+using (status = 'approved' and exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'player'
+));
+
+create policy venues_manager_read_own
+on public.venues for select to authenticated
+using (owner_id = (select auth.uid()) and exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'venue_manager'
+));
+
+create policy venues_admin_read_all
+on public.venues for select to authenticated
+using (exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'
+));
+
+create policy venues_manager_insert_own
+on public.venues for insert to authenticated
+with check (owner_id = (select auth.uid()) and status in ('draft','pending') and exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'venue_manager'
+));
+
+create policy venues_manager_update_own
+on public.venues for update to authenticated
+using (owner_id = (select auth.uid()) and exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'venue_manager'
+))
+with check (owner_id = (select auth.uid()) and status in ('draft','pending') and exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'venue_manager'
+));
+
+create policy venues_manager_delete_own
 on public.venues for delete to authenticated
-using (owner_id = (select auth.uid()));
+using (owner_id = (select auth.uid()) and exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'venue_manager'
+));
+
+create policy venues_admin_update_status
+on public.venues for update to authenticated
+using (exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'
+))
+with check (status in ('approved','rejected') and exists (
+  select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'
+));
 
 -- Teams: authenticated users can browse; only the captain creates/updates/deletes.
 drop policy if exists "teams_read_authenticated" on public.teams;
