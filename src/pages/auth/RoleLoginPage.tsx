@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Building2, ShieldCheck, Users } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { isSupabaseConfigured, supabase } from '../../lib/supabase'
 
@@ -9,7 +10,7 @@ const portalConfig: Record<PortalRole, { title: string; eyebrow: string; subtitl
   admin: {
     title: 'Admin sign in',
     eyebrow: 'PLATFORM ADMINISTRATION',
-    subtitle: 'Manage the AthletiQ community and platform.',
+    subtitle: 'Manage AthletiQ accounts and platform access.',
     roleLabel: 'Administrator',
     home: '/admin',
   },
@@ -29,8 +30,15 @@ const portalConfig: Record<PortalRole, { title: string; eyebrow: string; subtitl
   },
 }
 
+const portals: { role: PortalRole; label: string; path: string; icon: typeof Users }[] = [
+  { role: 'player', label: 'Player', path: '/player/login', icon: Users },
+  { role: 'venue_manager', label: 'Venue', path: '/venue/login', icon: Building2 },
+  { role: 'admin', label: 'Admin', path: '/admin/login', icon: ShieldCheck },
+]
+
 export default function RoleLoginPage() {
-  const { portal } = useParams<{ portal: string }>()
+  const location = useLocation()
+  const portal = location.pathname.split('/')[1]
   const role: PortalRole = portal === 'admin' ? 'admin' : portal === 'venue' ? 'venue_manager' : 'player'
   const config = portalConfig[role]
   const [email, setEmail] = useState('')
@@ -45,7 +53,7 @@ export default function RoleLoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!isSupabaseConfigured || !supabase) {
-      setError('Supabase is not configured. Add your project URL and publishable key to .env.local.')
+      setError('Supabase is not configured. Add your project URL and anon key to .env.local.')
       return
     }
 
@@ -68,7 +76,7 @@ export default function RoleLoginPage() {
       if (profileError) throw new Error('Could not verify your account role. Ensure the role setup SQL has been run in Supabase.')
       if (profile.role !== role) {
         await supabase.auth.signOut()
-        throw new Error(`This account is not registered as a ${config.roleLabel.toLowerCase()}. Use the correct login portal.`)
+        throw new Error(`This account is not registered as a ${config.roleLabel.toLowerCase()}. Use the correct login option.`)
       }
 
       navigate(config.home, { replace: true })
@@ -84,6 +92,16 @@ export default function RoleLoginPage() {
       <div className="auth-eyebrow">{config.eyebrow}</div>
       <h2>{config.title}</h2>
       <p className="auth-subtitle">{config.subtitle}</p>
+
+      <div className="login-portal-switch" aria-label="Choose sign-in portal">
+        {portals.map(item => {
+          const Icon = item.icon
+          return <Link key={item.role} to={item.path} className={item.role === role ? 'login-portal-option active' : 'login-portal-option'} aria-current={item.role === role ? 'page' : undefined}>
+            <Icon size={15} />{item.label}
+          </Link>
+        })}
+      </div>
+
       <form onSubmit={handleSubmit} className="auth-form">
         <label htmlFor={`${portal}-email`}>
           Email address
@@ -97,13 +115,14 @@ export default function RoleLoginPage() {
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button-primary" type="submit" disabled={busy}>
-          {busy ? 'Signing in…' : 'Log in'}
+          {busy ? 'Signing in…' : `Sign in as ${config.roleLabel}`}
         </button>
       </form>
-      {role === 'player' ? (
-        <p className="auth-switch">New to AthletiQ? <Link to="/signup">Create a player account</Link></p>
+
+      {role === 'admin' ? (
+        <p className="auth-switch">Admin accounts are created or promoted by an existing trusted administrator.</p>
       ) : (
-        <p className="auth-switch"><Link to="/player/login">Player login</Link></p>
+        <p className="auth-switch">New to AthletiQ? <Link to="/signup">Create a player or venue account</Link></p>
       )}
     </div>
   )
