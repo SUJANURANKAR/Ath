@@ -3,9 +3,9 @@ import type { Venue } from '../types/database'
 
 export type CreateVenueInput = Pick<Venue, 'venue_name' | 'description' | 'address' | 'city' | 'postal_code'>
 
-export async function listActiveVenues(): Promise<Venue[]> {
+export async function listApprovedVenues(): Promise<Venue[]> {
   if (!supabase) throw new Error('Supabase is not configured.')
-  const { data, error } = await supabase.from('venues').select('*').eq('status', 'active').order('venue_name')
+  const { data, error } = await supabase.from('venues').select('*').eq('status', 'approved').order('venue_name')
   if (error) throw error
   return data ?? []
 }
@@ -23,7 +23,7 @@ export async function createVenue(ownerId: string, input: CreateVenueInput): Pro
     ...input,
     venue_name: input.venue_name.trim(),
     owner_id: ownerId,
-    status: 'active',
+    status: 'draft',
   }).select('*').single()
   if (error) throw error
   return data
