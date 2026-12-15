@@ -1,0 +1,1 @@
+export default function TeamsPage(){return <section className="page-heading"><div><div className="eyebrow">FIND YOUR SQUAD</div><h1>Teams</h1><p>Discover teams, manage rosters and meet your teammates.</p></div><button className="button-primary">Create team</button></section>}
