@@ -1,0 +1,1 @@
+export default function VenuesPage(){return <section className="page-heading"><div><div className="eyebrow">PLAY NEAR YOU</div><h1>Venues</h1><p>Discover sports venues and book available courts.</p></div></section>}
