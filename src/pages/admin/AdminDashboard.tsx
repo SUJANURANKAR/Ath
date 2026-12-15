@@ -63,8 +63,8 @@ export default function AdminDashboard() {
         {message && <p className="form-success" role="status">{message}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         {loading ? <div className="empty-panel">Loading accounts…</div> : profiles.length === 0 ? <div className="empty-panel">No accounts found.</div> : (
-          <div className="portal-table-wrap"><table className="portal-table"><thead><tr><th>Name</th><th>Email</th><th>Current role</th><th>Change access</th></tr></thead><tbody>
-            {profiles.map(profile => <tr key={profile.id}><td>{profile.full_name}</td><td>{profile.email}</td><td><span className="status-tag">{profile.role.replace('_', ' ')}</span></td><td>
+          <div className="portal-table-wrap"><table className="portal-table"><thead><tr><th>Name</th><th>Email</th><th>Requested account</th><th>Current role</th><th>Change access</th></tr></thead><tbody>
+            {profiles.map(profile => <tr key={profile.id}><td>{profile.full_name}</td><td>{profile.email}</td><td>{profile.requested_role === 'venue_manager' ? <span className="status-tag">Venue request</span> : <span className="muted-note">Player</span>}</td><td><span className="status-tag">{profile.role.replace('_', ' ')}</span></td><td>
               {profile.role === 'admin' ? <span className="muted-note">Administrator</span> : <select aria-label={`Role for ${profile.full_name}`} value={profile.role} disabled={busyId === profile.id || profile.id === user?.id} onChange={event => void changeRole(profile, event.target.value as ManagedRole)}>
                 <option value="player">Player</option><option value="venue_manager">Venue manager</option>
               </select>}
