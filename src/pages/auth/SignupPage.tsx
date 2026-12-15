@@ -1,0 +1,8 @@
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
+export default function SignupPage() {
+ const [name,setName]=useState('');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [message,setMessage]=useState('');const [busy,setBusy]=useState(false)
+ async function submit(e:FormEvent){e.preventDefault();if(!supabase){setMessage('Configure Supabase credentials in .env.local.');return}setBusy(true);const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});setBusy(false);setMessage(error?error.message:'Account created. Check your email if confirmation is enabled.')}
+ return <div className="auth-card"><div className="auth-eyebrow">JOIN THE COMMUNITY</div><h2>Create your account</h2><p className="auth-subtitle">Build your profile and get in the game.</p><form onSubmit={submit} className="auth-form"><label>Full name<input value={name} onChange={e=>setName(e.target.value)} required placeholder="Your name"/></label><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} placeholder="At least 6 characters"/></label>{message&&<p className="form-error">{message}</p>}<button className="button-primary" disabled={busy}>{busy?'Creating account…':'Create account'}</button></form><p className="auth-switch">Already registered? <Link to="/login">Log in</Link></p></div>
+}
