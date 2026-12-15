@@ -14,6 +14,12 @@ export interface Profile {
   updated_at: Timestamp
 }
 
+export interface Sport {
+  id: UUID
+  sport_name: string
+  created_at: Timestamp
+}
+
 export interface Team {
   id: UUID
   community_id: UUID | null
@@ -22,6 +28,13 @@ export interface Team {
   team_name: string
   captain_id: UUID
   created_at: Timestamp
+}
+
+export interface TeamMember {
+  team_id: UUID
+  player_id: UUID
+  member_role: 'captain' | 'player'
+  joined_at: Timestamp
 }
 
 export interface Tournament {
@@ -75,15 +88,24 @@ export interface CommunityPost {
   updated_at: Timestamp
 }
 
+type TableDefinition<Row, Insert, Update = Partial<Row>> = {
+  Row: Row
+  Insert: Insert
+  Update: Update
+  Relationships: []
+}
+
 export interface Database {
   public: {
     Tables: {
-      profiles: { Row: Profile; Insert: Omit<Profile, 'created_at' | 'updated_at'> & Partial<Pick<Profile, 'created_at' | 'updated_at'>>; Update: Partial<Profile>; Relationships: [] }
-      teams: { Row: Team; Insert: Omit<Team, 'id' | 'created_at'> & Partial<Pick<Team, 'id' | 'created_at'>>; Update: Partial<Team>; Relationships: [] }
-      tournaments: { Row: Tournament; Insert: Omit<Tournament, 'id' | 'created_at'> & Partial<Pick<Tournament, 'id' | 'created_at'>>; Update: Partial<Tournament>; Relationships: [] }
-      matches: { Row: Match; Insert: Omit<Match, 'id' | 'created_at'> & Partial<Pick<Match, 'id' | 'created_at'>>; Update: Partial<Match>; Relationships: [] }
-      venues: { Row: Venue; Insert: Omit<Venue, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<Venue, 'id' | 'created_at' | 'updated_at'>>; Update: Partial<Venue>; Relationships: [] }
-      community_posts: { Row: CommunityPost; Insert: Omit<CommunityPost, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<CommunityPost, 'id' | 'created_at' | 'updated_at'>>; Update: Partial<CommunityPost>; Relationships: [] }
+      profiles: TableDefinition<Profile, Omit<Profile, 'created_at' | 'updated_at'> & Partial<Pick<Profile, 'created_at' | 'updated_at'>>>
+      sports: TableDefinition<Sport, Omit<Sport, 'id' | 'created_at'> & Partial<Pick<Sport, 'id' | 'created_at'>>>
+      teams: TableDefinition<Team, Omit<Team, 'id' | 'created_at'> & Partial<Pick<Team, 'id' | 'created_at'>>>
+      team_members: TableDefinition<TeamMember, TeamMember>
+      tournaments: TableDefinition<Tournament, Omit<Tournament, 'id' | 'created_at'> & Partial<Pick<Tournament, 'id' | 'created_at'>>>
+      matches: TableDefinition<Match, Omit<Match, 'id' | 'created_at'> & Partial<Pick<Match, 'id' | 'created_at'>>>
+      venues: TableDefinition<Venue, Omit<Venue, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<Venue, 'id' | 'created_at' | 'updated_at'>>>
+      community_posts: TableDefinition<CommunityPost, Omit<CommunityPost, 'id' | 'created_at' | 'updated_at'> & Partial<Pick<CommunityPost, 'id' | 'created_at' | 'updated_at'>>>
     }
     Views: Record<string, never>
     Functions: Record<string, never>
