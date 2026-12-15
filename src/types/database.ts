@@ -83,7 +83,7 @@ export interface Venue extends Record<string, unknown> {
   address: string
   city: string
   postal_code: string | null
-  status: 'active' | 'inactive' | 'under_review'
+  status: 'draft' | 'pending' | 'approved' | 'rejected'
   created_at: Timestamp
   updated_at: Timestamp
 }
