@@ -1,7 +1,7 @@
 export type UUID = string
 export type Timestamp = string
 
-export interface Profile {
+export interface Profile extends Record<string, unknown> {
   id: UUID
   email: string
   full_name: string
@@ -14,20 +14,20 @@ export interface Profile {
   updated_at: Timestamp
 }
 
-export interface Sport {
+export interface Sport extends Record<string, unknown> {
   id: UUID
   sport_name: string
   created_at: Timestamp
 }
 
-export interface Community {
+export interface Community extends Record<string, unknown> {
   id: UUID
   community_name: string
   created_by: UUID
   created_at: Timestamp
 }
 
-export interface Team {
+export interface Team extends Record<string, unknown> {
   id: UUID
   community_id: UUID | null
   sport_id: UUID
@@ -37,14 +37,14 @@ export interface Team {
   created_at: Timestamp
 }
 
-export interface TeamMember {
+export interface TeamMember extends Record<string, unknown> {
   team_id: UUID
   player_id: UUID
   member_role: 'captain' | 'player'
   joined_at: Timestamp
 }
 
-export interface Tournament {
+export interface Tournament extends Record<string, unknown> {
   id: UUID
   sport_id: UUID
   venue_id: UUID | null
@@ -57,7 +57,7 @@ export interface Tournament {
   created_at: Timestamp
 }
 
-export interface Match {
+export interface Match extends Record<string, unknown> {
   id: UUID
   sport_id: UUID
   venue_id: UUID | null
@@ -73,7 +73,7 @@ export interface Match {
   created_at: Timestamp
 }
 
-export interface Venue {
+export interface Venue extends Record<string, unknown> {
   id: UUID
   owner_id: UUID
   venue_name: string
@@ -86,7 +86,7 @@ export interface Venue {
   updated_at: Timestamp
 }
 
-export interface CommunityPost {
+export interface CommunityPost extends Record<string, unknown> {
   id: UUID
   community_id: UUID
   author_id: UUID
