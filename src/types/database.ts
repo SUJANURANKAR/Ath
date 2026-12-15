@@ -11,6 +11,7 @@ export interface Profile extends Record<string, unknown> {
   bio: string | null
   skill_level: 'beginner' | 'intermediate' | 'advanced' | 'professional'
   role: 'admin' | 'venue_manager' | 'player'
+  requested_role: 'player' | 'venue_manager'
   created_at: Timestamp
   updated_at: Timestamp
 }
