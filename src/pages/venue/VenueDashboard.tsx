@@ -43,7 +43,7 @@ export default function VenueDashboard() {
     event.preventDefault()
     if (!supabase || !user) return
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
-    const status = submitter?.value
+    const status = submitter?.value as 'draft' | 'pending' | undefined
     if (status !== 'draft' && status !== 'pending') return
     setBusy(true); setError(''); setMessage('')
     const payload = { venue_name: form.venue_name.trim(), description: form.description.trim() || null, address: form.address.trim(), city: form.city.trim(), postal_code: form.postal_code.trim() || null, status }
