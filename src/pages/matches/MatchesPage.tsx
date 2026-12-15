@@ -1,0 +1,1 @@
+export default function MatchesPage(){return <section className="page-heading"><div><div className="eyebrow">FIXTURES & RESULTS</div><h1>Matches</h1><p>Keep track of upcoming games and completed results.</p></div></section>}
