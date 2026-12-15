@@ -29,3 +29,30 @@
   .topbar-title{font-size:10px}
   .search-field{width:115px}
 }
+
+/* Batch 4A feature page components */
+.auth-form select,.auth-form textarea{width:100%;border:1px solid #e4e9f1;border-radius:7px;padding:10px 12px;outline:none;background:#fff;color:#283650;font:inherit;font-size:12px}
+.auth-form textarea{resize:vertical;min-height:90px}
+.auth-form select:focus,.auth-form textarea:focus{border-color:#7da0ef;box-shadow:0 0 0 3px #3268e914}
+.team-create-form,.venue-create-form,.profile-form{display:grid;gap:14px;max-width:760px;margin:0 0 20px}
+.team-create-form h2,.venue-create-form h2{font:800 15px Manrope;margin:0 0 3px}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.team-card{margin:0;min-width:0}
+.team-card-icon{width:39px;height:39px;border-radius:10px;background:#edf3ff;color:#4778e8;display:grid;place-items:center;margin-bottom:13px}
+.team-card-sport{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#7890c1;font-weight:800}
+.team-card h2{font:800 15px Manrope;margin:6px 0}
+.team-card p{font-size:11px;line-height:1.5;color:#929db0}
+.team-card .button-primary,.team-card .button-secondary{margin-top:8px}
+.button-secondary,.button-danger{height:36px;padding:0 12px;border:1px solid #e2e8f2;border-radius:7px;background:#f7f9fd;color:#536783;font-size:11px;font-weight:700}
+.button-danger{border-color:#f4d8d5;background:#fff7f6;color:#bd5a4e;margin-left:7px}
+.venue-actions{display:flex;align-items:center;gap:7px;margin-top:8px}
+.profile-form{padding:24px}
+.profile-form-heading{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.profile-form-heading h2{font:800 16px Manrope;margin:0}
+.profile-form-heading p{font-size:11px;color:#929db0;margin:5px 0 0}
+.profile-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#e8efff;color:#3268e9;font-size:18px;font-weight:800}
+.form-success{font-size:12px;color:#23845c;background:#eaf8f1;border:1px solid #cceedd;border-radius:7px;padding:10px 12px}
+.card-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card-heading a,.community-preview a{color:#3268e9;text-decoration:none;font-size:11px;font-weight:700}
+@media(max-width:1000px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.team-grid{grid-template-columns:1fr}.profile-form{padding:17px}.venue-actions{flex-wrap:wrap}}
