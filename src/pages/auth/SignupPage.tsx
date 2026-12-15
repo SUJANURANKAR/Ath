@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Building2, Users } from 'lucide-react'
+import { Building2, ShieldCheck, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 
-type AccountChoice = 'player' | 'venue_manager'
+type AccountChoice = 'player' | 'venue_manager' | 'admin'
 
 export default function SignupPage() {
   const [accountChoice, setAccountChoice] = useState<AccountChoice>('player')
@@ -34,9 +34,12 @@ export default function SignupPage() {
       setIsError(true)
       setMessage(error.message)
     } else {
-      setMessage(accountChoice === 'venue_manager'
-        ? 'Account created. Your venue manager request is awaiting administrator approval. Your account remains a player until approved.'
-        : 'Player account created. Check your email if confirmation is enabled.')
+      const successMessages: Record<AccountChoice, string> = {
+        player: 'Player account created. Check your email if confirmation is enabled.',
+        venue_manager: 'Account created. Your venue manager request is awaiting administrator approval. Your actual account role remains player until approved.',
+        admin: 'Account created. Your administrator access request is awaiting review by an existing trusted administrator. Your actual account role remains player until approved.',
+      }
+      setMessage(successMessages[accountChoice])
     }
   }
 
@@ -59,14 +62,21 @@ export default function SignupPage() {
               <Building2 size={20} />
               <span><b>Venue</b><small>List and manage your sports facilities.</small></span>
             </button>
+            <button type="button" className={accountChoice === 'admin' ? 'account-choice selected' : 'account-choice'}
+              aria-pressed={accountChoice === 'admin'} onClick={() => setAccountChoice('admin')}>
+              <ShieldCheck size={20} />
+              <span><b>Admin</b><small>Request platform administrator access.</small></span>
+            </button>
           </div>
-          {accountChoice === 'venue_manager' && <p className="account-choice-note">Venue manager access requires administrator approval. Choosing Venue submits a request; it does not grant elevated permissions.</p>}
+          {accountChoice !== 'player' && <p className="account-choice-note">{accountChoice === 'venue_manager'
+            ? 'Venue manager access requires administrator approval. Choosing Venue submits a request; it does not grant elevated permissions.'
+            : 'Admin access is restricted. This submits an access request only; an existing trusted administrator must approve and assign the admin role.'}</p>}
         </fieldset>
         <label>Full name<input value={name} onChange={event => setName(event.target.value)} required placeholder="Your name" autoComplete="name" /></label>
         <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="you@example.com" autoComplete="email" /></label>
         <label>Password<input type="password" value={password} onChange={event => setPassword(event.target.value)} required minLength={6} placeholder="At least 6 characters" autoComplete="new-password" /></label>
         {message && <p className={isError ? 'form-error' : 'form-success'} role={isError ? 'alert' : 'status'}>{message}</p>}
-        <button className="button-primary" type="submit" disabled={busy}>{busy ? 'Creating account…' : accountChoice === 'venue_manager' ? 'Request venue account' : 'Create player account'}</button>
+        <button className="button-primary" type="submit" disabled={busy}>{busy ? 'Creating account…' : accountChoice === 'player' ? 'Create player account' : accountChoice === 'venue_manager' ? 'Request venue account' : 'Request admin access'}</button>
       </form>
       <p className="auth-switch">Already registered? <Link to="/player/login">Log in</Link></p>
     </div>
