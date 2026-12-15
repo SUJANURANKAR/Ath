@@ -5,6 +5,10 @@ alter table public.profiles
   add column if not exists role text not null default 'player';
 
 alter table public.profiles
+  add column if not exists requested_role text not null default 'player'
+  check (requested_role in ('player', 'venue_manager'));
+
+alter table public.profiles
   drop constraint if exists profiles_role_check;
 
 alter table public.profiles
@@ -92,8 +96,15 @@ begin
     'New Player'
   );
 
-  insert into public.profiles (id, email, full_name, role)
-  values (new.id, coalesce(new.email, ''), resolved_name, 'player')
+  insert into public.profiles (id, email, full_name, role, requested_role)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    resolved_name,
+    'player',
+    case when new.raw_user_meta_data ->> 'requested_role' = 'venue_manager'
+      then 'venue_manager' else 'player' end
+  )
   on conflict (id) do update
     set email = excluded.email;
 
