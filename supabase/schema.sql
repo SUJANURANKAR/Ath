@@ -15,13 +15,6 @@ create table if not exists public.sports (
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.communities (
-  id uuid primary key default gen_random_uuid(),
-  community_name text not null,
-  created_by uuid not null references public.profiles(id) on delete cascade,
-  created_at timestamptz not null default now()
-);
-
 -- ---------------------------------------------------------------------------
 -- Profiles
 -- ---------------------------------------------------------------------------
@@ -38,6 +31,13 @@ create table if not exists public.profiles (
     check (skill_level in ('beginner', 'intermediate', 'advanced', 'professional')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+create table if not exists public.communities (
+  id uuid primary key default gen_random_uuid(),
+  community_name text not null,
+  created_by uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
 );
 
 -- ---------------------------------------------------------------------------
