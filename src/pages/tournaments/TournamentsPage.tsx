@@ -1,0 +1,1 @@
+export default function TournamentsPage(){return <section className="page-heading"><div><div className="eyebrow">COMPETE TOGETHER</div><h1>Tournaments</h1><p>Explore competitions, fixtures and points tables.</p></div><button className="button-primary">Create tournament</button></section>}
