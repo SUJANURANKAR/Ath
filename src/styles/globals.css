@@ -314,3 +314,50 @@
 .tournament-no-team-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#f1f4f9;color:#8190a6}
 .tournament-no-team b{font-size:11px;color:#42516a}
 .tournament-no-team p{font-size:10px;line-height:1.55;color:#929db0;margin:4px 0 0}
+
+
+/* Venue discovery cards and full-page venue details */
+.venue-results-count{display:flex;align-items:baseline;gap:9px;margin:0 0 13px}.venue-results-count b{font:800 14px Manrope;color:#25334b}.venue-results-count span{font-size:10px;color:#929db0}
+.venue-discovery-grid{align-items:stretch}
+.venue-discovery-card{display:block;width:100%;padding:0;overflow:hidden;text-align:left;color:inherit;border:1px solid #e6ebf3;transition:transform .18s,box-shadow .18s,border-color .18s;cursor:pointer}
+.venue-discovery-card:hover{transform:translateY(-3px);border-color:#cbd8f3;box-shadow:0 12px 28px #1b2b4a12}
+.venue-card-art{height:116px;position:relative;display:flex;align-items:center;justify-content:center;gap:9px;flex-direction:column;background:radial-gradient(ellipse at 75% 20%,#dce8ff 0%,transparent 40%),linear-gradient(135deg,#eaf0fc,#dce6f7 55%,#eff3fa);color:#6f8fd1}
+.venue-card-art>span:not(.venue-verified-pill){font-size:8px;letter-spacing:2px;font-weight:800;color:#8a9fc7}
+.venue-verified-pill{position:absolute;left:12px;top:11px;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:20px;background:#e8f7ef;color:#27835c;font-size:9px;font-weight:800}
+.venue-card-content{padding:15px 16px 13px}
+.venue-card-content .team-card-sport{margin-bottom:5px}
+.venue-card-content h2{font:800 15px Manrope;margin:0 0 7px;color:#263650}
+.venue-card-rating{display:flex;align-items:center;gap:5px;margin-bottom:8px;color:#e5a52c}.venue-card-rating b{font-size:11px;color:#34425b}.venue-card-rating span{font-size:10px;color:#929db0}
+.venue-card-location{display:flex;align-items:flex-start;gap:5px;font-size:10px;line-height:1.5;color:#7e8ba0;margin:0 0 11px}.venue-card-location svg{flex:0 0 auto;margin-top:1px}
+.venue-card-tags,.venue-chip-list{display:flex;flex-wrap:wrap;gap:6px}
+.venue-card-tags span,.venue-chip-list span{padding:5px 8px;border-radius:6px;background:#f0f4fb;color:#60718f;font-size:9px;font-weight:700}
+.venue-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #edf0f5;margin-top:13px;padding-top:11px}
+.venue-card-footer>span{display:flex;align-items:center;gap:5px;color:#8591a3;font-size:10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.venue-card-footer>b{display:flex;align-items:center;gap:5px;color:#3268e9;font-size:10px;white-space:nowrap}
+.venue-detail-page{max-width:1120px;margin:0 auto;padding:28px 0 50px}
+.venue-detail-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.venue-back-button{display:inline-flex;align-items:center;gap:8px;border:1px solid #e2e8f2;background:#fff;border-radius:8px;padding:9px 12px;color:#52617a;font-size:11px;font-weight:700}
+.venue-detail-verified{display:flex;align-items:center;gap:5px;color:#25835c;font-size:10px;font-weight:800}
+.venue-detail-hero{display:grid;grid-template-columns:310px minmax(0,1fr);gap:28px;align-items:center;padding:22px;background:#fff;border:1px solid #e8edf4;border-radius:14px;margin-bottom:18px}
+.venue-detail-hero-art{height:190px;border-radius:10px;background:radial-gradient(ellipse at 70% 20%,#d6e4ff 0%,transparent 45%),linear-gradient(135deg,#e8effc,#d7e2f5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#6b8bd0}
+.venue-detail-hero-art span{font-size:9px;letter-spacing:2px;font-weight:800;color:#8097c5}
+.venue-detail-title h1{font:800 28px Manrope;color:#25334b;margin:0 0 10px}
+.venue-detail-title>p{display:flex;align-items:center;gap:7px;font-size:12px;color:#7f8ba0;line-height:1.6}
+.venue-rating-large{display:flex;align-items:center;gap:7px;margin-top:17px;color:#e5a52c}.venue-rating-large b{font-size:17px;color:#283750}.venue-rating-large span{font-size:11px;color:#929db0}
+.venue-detail-columns{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:18px;align-items:start}
+.venue-detail-section h2,.venue-owner-card h2{font:800 16px Manrope;color:#293750;margin:0 0 10px}
+.venue-detail-section>p{font-size:12px;color:#77859b;line-height:1.7}
+.venue-detail-section h3{font:800 12px Manrope;color:#35435b;margin:20px 0 10px}
+.venue-detail-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0;padding:14px;background:#f7f9fd;border-radius:9px}
+.venue-detail-facts div{display:grid;gap:5px}.venue-detail-facts span{font-size:9px;color:#929db0}.venue-detail-facts b{font:800 18px Manrope;color:#2d4164}
+.venue-chip-list small{font-size:10px;color:#929db0}
+.venue-owner-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.venue-owner-avatar{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#edf3ff;color:#4778e8;margin-bottom:5px}
+.venue-owner-card .eyebrow{margin:0}
+.venue-owner-card h2{margin:0}
+.venue-owner-card>p{font-size:10px;color:#929db0;margin:0 0 8px}
+.venue-contact-button{height:40px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;background:#3268e9;color:white;text-decoration:none;font-size:11px;font-weight:800}
+.venue-owner-rating{display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:13px;border-top:1px solid #edf0f5;width:100%;color:#e5a52c}
+.venue-owner-rating b{font-size:11px;color:#34425b}.venue-owner-rating span{font-size:10px;color:#929db0}
+@media(max-width:800px){.venue-detail-page{padding:20px 0}.venue-detail-hero{grid-template-columns:1fr;gap:17px}.venue-detail-hero-art{height:140px}.venue-detail-columns{grid-template-columns:1fr}}
+@media(max-width:620px){.venue-card-art{height:95px}.venue-detail-title h1{font-size:22px}.venue-detail-top{gap:10px}.venue-detail-facts{gap:5px}.venue-detail-facts b{font-size:16px}}
