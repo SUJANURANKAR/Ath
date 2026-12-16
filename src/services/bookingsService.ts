@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import type { Booking, Court, Venue } from '../types/database'
+import type { Booking, Court } from '../types/database'
 
 export interface BookableCourt extends Court {
   venue_name: string
