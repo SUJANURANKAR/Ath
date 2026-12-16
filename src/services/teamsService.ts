@@ -6,13 +6,15 @@ export interface TeamWithSport extends Team {
   member_count: number
   is_member: boolean
   pending_request: boolean
-  teammates: { id: string; full_name: string; member_role: string }[]
+  teammates: { id: string; full_name: string; member_role: string; city: string | null; skill_level: string; bio: string | null; avatar_url: string | null }[]
+  skill_level: 'beginner' | 'intermediate' | 'advanced' | 'master'
 }
 export interface CreateTeamInput {
   team_name: string
   sport_id: string
   captain_id: string
   max_members: number
+  skill_level: 'beginner' | 'intermediate' | 'advanced' | 'master'
   community_id?: string | null
   tournament_id?: string | null
 }
@@ -43,17 +45,17 @@ export async function listTeams(currentUserId?: string): Promise<TeamWithSport[]
     const teamMembers = memberRows.filter(m => m.team_id === team.id)
     const ids = teamMembers.map(m => m.player_id)
     const {data: profiles, error: profilesError} = ids.length
-      ? await supabase!.from('profiles').select('id, full_name').in('id', ids)
+      ? await supabase!.from('profiles').select('id, full_name, city, skill_level, bio, avatar_url').in('id', ids)
       : {data:[],error:null}
     if (profilesError) throw profilesError
-    const profileNames = new Map((profiles ?? []).map(p => [p.id,p.full_name]))
+    const profileMap = new Map((profiles ?? []).map(p => [p.id,p]))
     return {
       ...team,
       sport_name: sportNames.get(team.sport_id) ?? 'Sport',
       member_count: teamMembers.length,
       is_member: Boolean(currentUserId && teamMembers.some(m => m.player_id === currentUserId)),
       pending_request: Boolean(currentUserId && (requests ?? []).some(r => r.team_id === team.id)),
-      teammates: teamMembers.map(m => ({id:m.player_id, full_name:profileNames.get(m.player_id) ?? 'Player', member_role:m.member_role})),
+      teammates: teamMembers.map(m => { const p = profileMap.get(m.player_id); return {id:m.player_id, full_name:p?.full_name ?? 'Player', member_role:m.member_role, city:p?.city ?? null, skill_level:p?.skill_level ?? 'beginner', bio:p?.bio ?? null, avatar_url:p?.avatar_url ?? null} }),
     }
   }))
 }
@@ -62,7 +64,7 @@ export async function createTeam(input: CreateTeamInput): Promise<Team> {
   if (!supabase) throw new Error('Supabase is not configured.')
   const { data, error } = await supabase.from('teams').insert({
     team_name: input.team_name.trim(), sport_id: input.sport_id, captain_id: input.captain_id,
-    max_members: input.max_members, community_id: input.community_id ?? null, tournament_id: input.tournament_id ?? null,
+    max_members: input.max_members, skill_level: input.skill_level, community_id: input.community_id ?? null, tournament_id: input.tournament_id ?? null,
   }).select('*').single()
   if (error) throw error
   return data
@@ -97,5 +99,11 @@ export async function reviewTeamJoinRequest(requestId: string, approve: boolean)
 export async function leaveTeam(teamId: string, playerId: string): Promise<void> {
   if (!supabase) throw new Error('Supabase is not configured.')
   const { error } = await supabase.from('team_members').delete().eq('team_id', teamId).eq('player_id', playerId)
+  if (error) throw error
+}
+
+export async function assignViceCaptain(teamId: string, playerId: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { error } = await supabase.rpc('set_team_vice_captain', { p_team_id: teamId, p_player_id: playerId })
   if (error) throw error
 }
