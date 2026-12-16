@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CalendarClock, MapPin, Clock, Ticket, XCircle } from 'lucide-react'
+import { CalendarClock, Clock, Ticket, XCircle } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { cancelBooking, createBooking, listBookableCourts, listCourtBookings, listMyBookings, type BookableCourt, type BookingWithCourt } from '../../services/bookingsService'
 import type { BusySlot } from '../../services/bookingsService'
@@ -109,8 +109,8 @@ export default function BookingsPage() {
           <button className="button-primary" type="submit" disabled={busy || !validTime || overlaps}>{busy ? 'Submitting…' : 'Request booking'}</button>
         </>}
       </form>
-      <section className="content-card booking-availability"><div className="card-heading"><div><h2>Existing reservations</h2><p>Pending and confirmed bookings for this court and date.</p></div><Clock size={20}/></div>
-        {!court ? <p className="muted-note">Choose a court to view its schedule.</p> : occupied.length ? occupied.map(b => <div className="booking-slot" key={b.id}><b>{new Date(b.starts_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} – {new Date(b.ends_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</b><span className={`booking-status status-${b.status}`}>{b.status}</span></div>) : <div className="empty-panel"><Clock/><b>No reservations for this date</b><span>Choose your preferred time.</span></div>}
+      <section className="content-card booking-availability"><div className="card-heading"><div><h2>Existing reservations</h2><p>Unavailable times for this court and date.</p></div><Clock size={20}/></div>
+        {!court ? <p className="muted-note">Choose a court to view its schedule.</p> : occupied.length ? occupied.map(b => <div className="booking-slot" key={b.starts_at}><b>{new Date(b.starts_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} – {new Date(b.ends_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</b><span className="booking-status">Unavailable</span></div>) : <div className="empty-panel"><Clock/><b>No reservations for this date</b><span>Choose your preferred time.</span></div>}
       </section>
     </div>
     <section className="content-card booking-history"><div className="card-heading"><div><h2>My bookings</h2><p>Track requests and upcoming court reservations.</p></div><Ticket size={20}/></div>
