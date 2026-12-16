@@ -54,13 +54,22 @@ export async function listCourtBookings(courtId: string, day: string): Promise<B
   const start = new Date(`${day}T00:00:00`)
   const end = new Date(start)
   end.setDate(end.getDate() + 1)
-  const { data, error } = await supabase.from('bookings').select('*')
-    .eq('court_id', courtId)
-    .in('status', ['pending', 'confirmed'])
-    .lt('starts_at', end.toISOString())
-    .gt('ends_at', start.toISOString())
+  const { data, error } = await supabase.rpc('get_court_busy_slots', {
+    p_court_id: courtId,
+    p_starts_at: start.toISOString(),
+    p_ends_at: end.toISOString(),
+  })
   if (error) throw error
-  return data ?? []
+  return (data ?? []).map((slot, index) => ({
+    id: `busy-${index}`,
+    court_id: courtId,
+    player_id: '',
+    starts_at: slot.starts_at,
+    ends_at: slot.ends_at,
+    status: 'confirmed',
+    total_amount: 0,
+    created_at: slot.starts_at,
+  }))
 }
 
 export async function createBooking(input: {
