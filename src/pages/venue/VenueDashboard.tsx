@@ -6,8 +6,8 @@ import { listSports } from '../../services/sportsService'
 import { createManagerCourt, listManagerCourts, listVenueBookings, setCourtActive, updateVenueBookingStatus, type ManagerBooking } from '../../services/venueOperationsService'
 import type { Sport, Venue, Court } from '../../types/database'
 
-type VenueForm = { venue_name: string; description: string; address: string; city: string; postal_code: string }
-const blankForm: VenueForm = { venue_name: '', description: '', address: '', city: '', postal_code: '' }
+type VenueForm = { venue_name: string; description: string; address: string; city: string; postal_code: string; manager_contact: string; court_count: number; turf_count: number; sports: string; amenities: string; view_details: string; latitude: string; longitude: string }
+const blankForm: VenueForm = { venue_name: '', description: '', address: '', city: '', postal_code: '', manager_contact: '', court_count: 0, turf_count: 0, sports: '', amenities: '', view_details: '', latitude: '', longitude: '' }
 const statusLabel: Record<Venue['status'], string> = { draft: 'Draft', pending: 'Pending Review', approved: 'Approved', rejected: 'Rejected' }
 type ManagerCourt = Court & { venue_name: string }
 
@@ -53,7 +53,7 @@ export default function VenueDashboard() {
 
   function startEdit(venue: Venue) {
     setEditingId(venue.id)
-    setForm({ venue_name: venue.venue_name, description: venue.description ?? '', address: venue.address, city: venue.city, postal_code: venue.postal_code ?? '' })
+    setForm({ venue_name: venue.venue_name, description: venue.description ?? '', address: venue.address, city: venue.city, postal_code: venue.postal_code ?? '', manager_contact: venue.manager_contact ?? '', court_count: venue.court_count ?? 0, turf_count: venue.turf_count ?? 0, sports: (venue.sports ?? []).join(', '), amenities: (venue.amenities ?? []).join(', '), view_details: venue.view_details ?? '', latitude: venue.latitude?.toString() ?? '', longitude: venue.longitude?.toString() ?? '' })
     setFormOpen(true); setMessage(''); setError('')
   }
   function startNew() {
@@ -67,7 +67,7 @@ export default function VenueDashboard() {
     const status = submitter?.value as 'draft' | 'pending' | undefined
     if (status !== 'draft' && status !== 'pending') return
     setBusy(true); setError(''); setMessage('')
-    const payload = { venue_name: form.venue_name.trim(), description: form.description.trim() || null, address: form.address.trim(), city: form.city.trim(), postal_code: form.postal_code.trim() || null, status }
+    const payload = { venue_name: form.venue_name.trim(), description: form.description.trim() || null, address: form.address.trim(), city: form.city.trim(), postal_code: form.postal_code.trim() || null, manager_contact: form.manager_contact.trim() || null, court_count: Number(form.court_count), turf_count: Number(form.turf_count), sports: form.sports.split(',').map(v=>v.trim()).filter(Boolean), amenities: form.amenities.split(',').map(v=>v.trim()).filter(Boolean), view_details: form.view_details.trim() || null, latitude: form.latitude ? Number(form.latitude) : null, longitude: form.longitude ? Number(form.longitude) : null, status }
     const result = editingId
       ? await supabase.from('venues').update(payload).eq('id', editingId).eq('owner_id', user.id).select('*').single()
       : await supabase.from('venues').insert({ ...payload, owner_id: user.id }).select('*').single()
@@ -115,9 +115,15 @@ export default function VenueDashboard() {
         <label>Address<input required value={form.address} onChange={e => setForm({...form,address:e.target.value})}/></label>
         <label>City<input required value={form.city} onChange={e => setForm({...form,city:e.target.value})}/></label>
         <label>Postal code<input value={form.postal_code} onChange={e => setForm({...form,postal_code:e.target.value})}/></label>
+        <label>Manager contact number<input value={form.manager_contact} onChange={e=>setForm({...form,manager_contact:e.target.value})} placeholder="Contact number"/></label>
+        <div className="form-two-columns"><label>Number of courts<input type="number" min="0" value={form.court_count} onChange={e=>setForm({...form,court_count:Number(e.target.value)})}/></label><label>Number of turfs<input type="number" min="0" value={form.turf_count} onChange={e=>setForm({...form,turf_count:Number(e.target.value)})}/></label></div>
+        <label>Sports available (comma separated)<input value={form.sports} onChange={e=>setForm({...form,sports:e.target.value})} placeholder="Football, Badminton, Tennis"/></label>
+        <label>Amenities (comma separated)<input value={form.amenities} onChange={e=>setForm({...form,amenities:e.target.value})} placeholder="Parking, changing rooms, showers"/></label>
+        <label>Location / map details<textarea value={form.view_details} onChange={e=>setForm({...form,view_details:e.target.value})} placeholder="Landmarks, directions, map link"/></label>
+        <div className="form-two-columns"><label>Latitude<input type="number" step="any" value={form.latitude} onChange={e=>setForm({...form,latitude:e.target.value})}/></label><label>Longitude<input type="number" step="any" value={form.longitude} onChange={e=>setForm({...form,longitude:e.target.value})}/></label></div>
         <div className="venue-form-actions"><button className="button-secondary" type="submit" value="draft" disabled={busy}>Save as Draft</button><button className="button-primary" type="submit" value="pending" disabled={busy}>{busy ? 'Saving…' : 'Submit for Approval'}</button><button type="button" className="button-text" onClick={() => setFormOpen(false)}>Cancel</button></div>
       </form>}
-      {loading ? <div className="empty-panel">Loading your venues…</div> : venues.length ? <div className="venue-dashboard-grid">{venues.map(venue => <article className="content-card venue-summary" key={venue.id}><div className="card-heading"><h2>{venue.venue_name}</h2><span className={`venue-status-badge status-${venue.status}`}>{statusLabel[venue.status]}</span></div><p>{venue.address}, {venue.city}</p><small>{venue.description || 'No description added.'}</small>{venue.status !== 'approved' && <button className="button-secondary venue-edit-button" onClick={() => startEdit(venue)}><Pencil size={14}/> Edit listing</button>}</article>)}</div> : <div className="empty-panel"><MapPin/><b>No venue listings yet</b><span>Create your first venue and submit it for review.</span></div>}
+      {loading ? <div className="empty-panel">Loading your venues…</div> : venues.length ? <div className="venue-dashboard-grid">{venues.map(venue => <article className="content-card venue-summary" key={venue.id}><div className="card-heading"><h2>{venue.venue_name}</h2><span className={`venue-status-badge status-${venue.status}`}>{statusLabel[venue.status]}</span></div><p>{venue.address}, {venue.city}</p><small>{venue.description || 'No description added.'}</small><small>{venue.court_count} courts · {venue.turf_count} turfs · {(venue.sports ?? []).join(', ') || 'Sports not listed'}</small><small>Amenities: {(venue.amenities ?? []).join(', ') || 'Not listed'}</small>{venue.status !== 'approved' && <button className="button-secondary venue-edit-button" onClick={() => startEdit(venue)}><Pencil size={14}/> Edit listing</button>}</article>)}</div> : <div className="empty-panel"><MapPin/><b>No venue listings yet</b><span>Create your first venue and submit it for review.</span></div>}
     </section>
     <section className="content-card">
       <div className="card-heading"><div><h2>Courts and facilities</h2><p className="muted-note">Add courts to your approved venues and control availability.</p></div><button className="button-primary" disabled={!approvedVenues.length} onClick={()=>setCourtOpen(v=>!v)}><Plus size={15}/> Add court</button></div>
