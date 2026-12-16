@@ -45,3 +45,46 @@ export async function deleteOwnedVenue(venueId: string, ownerId: string): Promis
   const { error } = await supabase.from('venues').delete().eq('id', venueId).eq('owner_id', ownerId)
   if (error) throw error
 }
+
+
+export interface VenueDiscoveryItem extends Venue {
+  owner_name: string
+  owner_phone: string | null
+  average_rating: number | null
+  review_count: number
+}
+
+export async function listVenueDiscovery(): Promise<VenueDiscoveryItem[]> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { data: venueRows, error: venueError } = await supabase
+    .from('venues').select('*').eq('status', 'approved').order('venue_name')
+  if (venueError) throw venueError
+  const rows = venueRows ?? []
+  if (!rows.length) return []
+  const ownerIds = [...new Set(rows.map(v => v.owner_id))]
+  const venueIds = rows.map(v => v.id)
+  const [{ data: owners, error: ownerError }, { data: reviews, error: reviewError }] = await Promise.all([
+    supabase.from('profiles').select('id,full_name,phone').in('id', ownerIds),
+    supabase.from('reviews').select('venue_id,rating').in('venue_id', venueIds),
+  ])
+  if (ownerError) throw ownerError
+  if (reviewError) throw reviewError
+  const ownerMap = new Map((owners ?? []).map(owner => [owner.id, owner]))
+  const reviewMap = new Map<string, number[]>()
+  for (const review of reviews ?? []) {
+    const current = reviewMap.get(review.venue_id) ?? []
+    current.push(Number(review.rating))
+    reviewMap.set(review.venue_id, current)
+  }
+  return rows.map(venue => {
+    const scores = reviewMap.get(venue.id) ?? []
+    const owner = ownerMap.get(venue.owner_id)
+    return {
+      ...venue,
+      owner_name: owner?.full_name ?? 'Venue manager',
+      owner_phone: venue.manager_contact || owner?.phone || null,
+      average_rating: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null,
+      review_count: scores.length,
+    }
+  })
+}
