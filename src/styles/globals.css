@@ -287,3 +287,30 @@
 .team-empty-state p{font-size:10px;color:#97a2b2;margin:0 0 5px}
 @media(max-width:1100px){.team-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.team-discovery-grid{grid-template-columns:1fr}.team-filter-bar{align-items:stretch;flex-direction:column}.team-search{min-width:0}.team-filter-bar select{width:100%}.team-level-options{grid-template-columns:repeat(2,minmax(0,1fr))}.team-request-row{flex-wrap:wrap}.team-request-actions{width:100%;padding-left:42px}.team-section-heading{align-items:flex-start}.team-count-pill{font-size:9px}}
+
+
+/* Tournament team entry panel */
+.tournament-join-panel{margin-top:18px;padding:17px;border:1px solid #e4eaf5;border-radius:12px;background:linear-gradient(145deg,#f8faff 0%,#fff 72%);display:grid;gap:12px}
+.tournament-join-heading{display:flex;align-items:flex-start;gap:11px}
+.tournament-join-icon{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#eaf1ff;color:#3268e9;display:grid;place-items:center}
+.tournament-join-kicker{display:block;font-size:9px;letter-spacing:1.3px;font-weight:800;color:#6682bd;margin:1px 0 4px}
+.tournament-join-heading h3{font:800 14px Manrope,sans-serif;color:#24324b;margin:0}
+.tournament-join-heading p{font-size:11px;line-height:1.5;color:#8995a8;margin:5px 0 0}
+.tournament-team-label{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:1px;font-weight:800;color:#65738b}
+.tournament-team-label span{font-size:10px;letter-spacing:0;font-weight:600;color:#9aa5b5}
+.tournament-team-select{height:43px;width:100%;padding:0 12px;border:1px solid #dfe6f1;border-radius:8px;background:#fff;color:#263650;font:600 12px 'DM Sans',sans-serif;outline:none}
+.tournament-team-select:focus{border-color:#7da0ef;box-shadow:0 0 0 3px #3268e914}
+.tournament-team-preview{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid #e7edf7;border-radius:9px;background:#fff}
+.tournament-team-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#edf3ff;color:#3268e9;font:800 14px Manrope}
+.tournament-team-preview div{display:grid;gap:3px;flex:1;min-width:0}
+.tournament-team-preview b{font-size:11px;color:#34425b}
+.tournament-team-preview small{font-size:10px;color:#96a1b1}
+.tournament-team-preview>svg{color:#26966a}
+.tournament-entry-button{height:42px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;background:#3268e9;color:#fff;font-size:11px;font-weight:800;transition:background .15s,transform .15s}
+.tournament-entry-button:hover:not(:disabled){background:#2458d0;transform:translateY(-1px)}
+.tournament-entry-button:disabled{opacity:.45;cursor:not-allowed}
+.tournament-join-footnote{font-size:10px;line-height:1.55;color:#98a3b3;margin:0}
+.tournament-no-team{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px dashed #dce4f0;border-radius:9px;background:#fff;flex-wrap:wrap}
+.tournament-no-team-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#f1f4f9;color:#8190a6}
+.tournament-no-team b{font-size:11px;color:#42516a}
+.tournament-no-team p{font-size:10px;line-height:1.55;color:#929db0;margin:4px 0 0}
