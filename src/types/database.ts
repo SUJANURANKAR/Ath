@@ -69,6 +69,11 @@ export interface Tournament extends Record<string, unknown> {
   end_date: string
   status: 'upcoming' | 'registration_open' | 'in_progress' | 'completed' | 'cancelled'
   created_at: Timestamp
+  venue_approval_status: 'pending' | 'approved' | 'rejected' | 'not_required'
+  venue_response_note: string | null
+  venue_responded_at: Timestamp | null
+  is_published: boolean
+  published_at: Timestamp | null
 }
 
 export interface Match extends Record<string, unknown> {
