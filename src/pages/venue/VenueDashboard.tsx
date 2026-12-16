@@ -3,8 +3,9 @@ import { Building2, MapPin, Plus, RefreshCw, Pencil, Send, CalendarCheck, Check,
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabase'
 import { listSports } from '../../services/sportsService'
+import { listVenueTournamentRequests, sendTournamentQuotation, verifyTournamentPayment } from '../../services/tournamentsService'
 import { createManagerCourt, listManagerCourts, listVenueBookings, setCourtActive, updateVenueBookingStatus, type ManagerBooking } from '../../services/venueOperationsService'
-import type { Sport, Venue, Court } from '../../types/database'
+import type { Sport, Venue, Court, Tournament } from '../../types/database'
 
 type VenueForm = { venue_name: string; description: string; address: string; city: string; postal_code: string; manager_contact: string; court_count: number; turf_count: number; sports: string; amenities: string; view_details: string; latitude: string; longitude: string }
 const blankForm: VenueForm = { venue_name: '', description: '', address: '', city: '', postal_code: '', manager_contact: '', court_count: 0, turf_count: 0, sports: '', amenities: '', view_details: '', latitude: '', longitude: '' }
@@ -17,6 +18,8 @@ export default function VenueDashboard() {
   const [courts, setCourts] = useState<ManagerCourt[]>([])
   const [sports, setSports] = useState<Sport[]>([])
   const [bookings, setBookings] = useState<ManagerBooking[]>([])
+  const [tournamentRequests, setTournamentRequests] = useState<Tournament[]>([])
+  const [quotes, setQuotes] = useState<Record<string, { amount: string; extra: string; note: string }>>({})
   const [form, setForm] = useState<VenueForm>(blankForm)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -36,13 +39,13 @@ export default function VenueDashboard() {
     if (!supabase || !user) { setLoading(false); return }
     setLoading(true); setError('')
     try {
-      const [venueResult, sportRows, courtRows, bookingRows] = await Promise.all([
+      const [venueResult, sportRows, courtRows, bookingRows, tournamentRows] = await Promise.all([
         supabase.from('venues').select('*').eq('owner_id', user.id).order('created_at', { ascending: false }),
-        listSports(), listManagerCourts(user.id), listVenueBookings(user.id),
+        listSports(), listManagerCourts(user.id), listVenueBookings(user.id), listVenueTournamentRequests(user.id),
       ])
       if (venueResult.error) throw venueResult.error
       setVenues((venueResult.data ?? []) as Venue[])
-      setSports(sportRows); setCourts(courtRows); setBookings(bookingRows)
+      setSports(sportRows); setCourts(courtRows); setBookings(bookingRows); setTournamentRequests(tournamentRows)
       setCourtVenue(current => current || venueResult.data?.find(v => v.status === 'approved')?.id || '')
       setCourtSport(current => current || sportRows[0]?.id || '')
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load venue operations.') }
@@ -94,6 +97,9 @@ export default function VenueDashboard() {
     finally { setBusy(false) }
   }
 
+  async function quoteTournament(id: string) { const q=quotes[id]; if(!q||!Number.isFinite(Number(q.amount))||Number(q.amount)<0||Number(q.extra||0)<0){setError('Enter valid non-negative amounts.');return} setBusy(true);setError('');try{await sendTournamentQuotation(id,Number(q.amount),Number(q.extra||0),q.note||'');setMessage('Quotation sent to player.');await loadAll()}catch(e){setError(e instanceof Error?e.message:'Unable to send quotation.')}finally{setBusy(false)} }
+  async function verifyTournament(id: string, received: boolean) { setBusy(true);setError('');try{await verifyTournamentPayment(id,received,received?'Payment received and verified.':'Payment not received or could not be verified.');setMessage(received?'Payment verified. Player can publish the tournament.':'Payment marked not verified.');await loadAll()}catch(e){setError(e instanceof Error?e.message:'Unable to verify payment.')}finally{setBusy(false)} }
+
   async function changeBooking(bookingId: string, status: 'confirmed' | 'cancelled') {
     setBusy(true); setError('')
     try { await updateVenueBookingStatus(bookingId, status); setMessage(status === 'confirmed' ? 'Booking confirmed.' : 'Booking declined.'); await loadAll() }
@@ -137,6 +143,10 @@ export default function VenueDashboard() {
         <button className="button-primary" disabled={busy || !approvedVenues.length || !sports.length}>Save court</button>
       </form>}
       {courts.length ? <div className="portal-table-wrap"><table className="portal-table"><thead><tr><th>Venue</th><th>Court</th><th>Price / hour</th><th>Availability</th><th>Action</th></tr></thead><tbody>{courts.map(c=><tr key={c.id}><td>{c.venue_name}</td><td>{c.court_name}</td><td>₹{Number(c.price_per_hour).toLocaleString('en-IN')}</td><td>{c.is_active?'Available':'Hidden'}</td><td><button className="button-secondary" disabled={busy} onClick={()=>void toggleCourt(c)}>{c.is_active?<><ToggleRight size={14}/> Disable</>:<><ToggleLeft size={14}/> Enable</>}</button></td></tr>)}</tbody></table></div> : <p className="muted-note">No courts found for your venues yet.</p>}
+    </section>
+    <section className="content-card">
+      <div className="card-heading"><div><h2>Tournament venue requests</h2><p className="muted-note">Send a quotation and verify payment confirmations from organizers.</p></div><CalendarCheck size={20}/></div>
+      {tournamentRequests.length ? <div className="portal-table-wrap"><table className="portal-table"><thead><tr><th>Tournament</th><th>Dates</th><th>Organizer ID</th><th>Quotation</th><th>Payment</th><th>Action</th></tr></thead><tbody>{tournamentRequests.map(t=><tr key={t.id}><td>{t.tournament_name}<br/><small>{t.season_label||'Tournament'}</small></td><td>{t.start_date} – {t.end_date}</td><td>{t.created_by.slice(0,8)}</td><td>{t.quotation_status==='pending'||t.quotation_status==='sent'?<div className="auth-form"><input type="number" min="0" placeholder="Venue fee ₹" value={quotes[t.id]?.amount??t.quoted_amount?.toString()??''} onChange={e=>setQuotes(q=>({...q,[t.id]:{amount:e.target.value,extra:q[t.id]?.extra??'0',note:q[t.id]?.note??''}}))}/><input type="number" min="0" placeholder="Extra charges ₹" value={quotes[t.id]?.extra??'0'} onChange={e=>setQuotes(q=>({...q,[t.id]:{amount:q[t.id]?.amount??'',extra:e.target.value,note:q[t.id]?.note??''}}))}/><input placeholder="Note / payment instructions" value={quotes[t.id]?.note??''} onChange={e=>setQuotes(q=>({...q,[t.id]:{amount:q[t.id]?.amount??'',extra:q[t.id]?.extra??'0',note:e.target.value}}))}/><button className="button-primary" disabled={busy} onClick={()=>void quoteTournament(t.id)}>Send quotation</button></div>:<>₹{Number(t.total_amount||0).toLocaleString('en-IN')}<br/><small>{t.quotation_status}</small></>}</td><td>{t.payment_status.replace('_',' ')}</td><td>{t.payment_status==='confirmation_submitted'?<div className="venue-actions"><button className="button-primary" disabled={busy} onClick={()=>void verifyTournament(t.id,true)}><Check size={13}/> Verify received</button><button className="button-danger" disabled={busy} onClick={()=>void verifyTournament(t.id,false)}><X size={13}/> Reject</button></div>:'—'}</td></tr>)}</tbody></table></div>:<div className="empty-panel"><CalendarCheck/><b>No tournament venue requests</b><span>Requests for your approved venues will appear here.</span></div>}
     </section>
     <section className="content-card">
       <div className="card-heading"><div><h2>Player booking requests</h2><p className="muted-note">Confirm or decline pending requests for your courts.</p></div><CalendarCheck size={20}/></div>
