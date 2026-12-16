@@ -12,3 +12,27 @@ export const submitPaymentConfirmation=(id:string,reference:string,note:string)=
 export const verifyTournamentPayment=(id:string,received:boolean,note:string)=>run('verify_tournament_payment',{p_tournament_id:id,p_received:received,p_note:note})
 export const publishPaidTournament=(id:string)=>run('publish_paid_tournament',{p_tournament_id:id})
 export async function listVenueTournamentRequests(ownerId:string):Promise<Tournament[]>{if(!supabase)throw new Error('Supabase is not configured.');const {data:venues,error:ve}=await supabase.from('venues').select('id').eq('owner_id',ownerId);if(ve)throw ve;const ids=(venues??[]).map(v=>v.id);if(!ids.length)return[];const {data,error}=await supabase.from('tournaments').select('*').in('venue_id',ids).in('quotation_status',['pending','sent','accepted']).order('start_date');if(error)throw error;return data??[]}
+
+export interface TournamentTeamRegistration {
+ registration_id:string;tournament_id:string;team_id:string;registration_status:string;
+ tournament_name:string;team_name:string;start_date:string;min_players_per_team:number;
+ consent_player_id:string|null;player_name:string|null;agreed:boolean|null;responded_at:string|null;is_team_captain:boolean
+}
+export async function listMyTournamentRegistrations():Promise<TournamentTeamRegistration[]>{
+ if(!supabase)throw new Error('Supabase is not configured.')
+ const {data,error}=await supabase.rpc('list_my_tournament_team_registrations')
+ if(error)throw error
+ return (data??[]) as TournamentTeamRegistration[]
+}
+export async function requestTournamentTeamRegistration(tournamentId:string,teamId:string):Promise<string>{
+ if(!supabase)throw new Error('Supabase is not configured.')
+ const {data,error}=await supabase.rpc('request_tournament_team_registration',{p_tournament_id:tournamentId,p_team_id:teamId})
+ if(error)throw error
+ return data as string
+}
+export async function respondTournamentTeamConsent(registrationId:string,agreed:boolean):Promise<string>{
+ if(!supabase)throw new Error('Supabase is not configured.')
+ const {data,error}=await supabase.rpc('respond_tournament_team_consent',{p_registration_id:registrationId,p_agreed:agreed})
+ if(error)throw error
+ return data as string
+}
