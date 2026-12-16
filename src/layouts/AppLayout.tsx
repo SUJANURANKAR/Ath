@@ -3,6 +3,7 @@ import {
   Activity,
   Bell,
   CalendarDays,
+  CalendarPlus,
   Home,
   LogOut,
   MapPin,
@@ -23,6 +24,7 @@ const navigation = [
   { to: '/tournaments', label: 'Tournaments', icon: Trophy },
   { to: '/matches', label: 'Matches', icon: CalendarDays },
   { to: '/venues', label: 'Venues', icon: MapPin },
+  { to: '/bookings', label: 'Bookings', icon: CalendarPlus },
   { to: '/community', label: 'Community', icon: MessageCircle },
   { to: '/profile', label: 'Profile', icon: UserRound },
 ]
