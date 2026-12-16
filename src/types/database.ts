@@ -36,14 +36,25 @@ export interface Team extends Record<string, unknown> {
   tournament_id: UUID | null
   team_name: string
   captain_id: UUID
+  max_members: number
   created_at: Timestamp
 }
 
 export interface TeamMember extends Record<string, unknown> {
   team_id: UUID
   player_id: UUID
-  member_role: 'captain' | 'player'
+  member_role: 'captain' | 'vice_captain' | 'player'
   joined_at: Timestamp
+}
+
+export interface TeamJoinRequest extends Record<string, unknown> {
+  id: UUID
+  team_id: UUID
+  player_id: UUID
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled'
+  requested_at: Timestamp
+  reviewed_at: Timestamp | null
+  reviewed_by: UUID | null
 }
 
 export interface Tournament extends Record<string, unknown> {
@@ -154,6 +165,12 @@ export type Database = {
         Update: Partial<TeamMember>
         Relationships: []
       }
+      team_join_requests: {
+        Row: TeamJoinRequest
+        Insert: Omit<TeamJoinRequest, 'id' | 'requested_at' | 'reviewed_at' | 'reviewed_by'> & Partial<Pick<TeamJoinRequest, 'id' | 'requested_at' | 'reviewed_at' | 'reviewed_by'>>
+        Update: Partial<TeamJoinRequest>
+        Relationships: []
+      }
       tournaments: {
         Row: Tournament
         Insert: Omit<Tournament, 'id' | 'created_at'> & Partial<Pick<Tournament, 'id' | 'created_at'>>
@@ -195,6 +212,10 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      approve_team_join_request: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
       get_court_busy_slots: {
         Args: { p_court_id: string; p_starts_at: string; p_ends_at: string }
         Returns: { starts_at: string; ends_at: string }[]
