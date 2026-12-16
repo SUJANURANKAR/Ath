@@ -194,7 +194,12 @@ export type Database = {
       }
     }
     Views: Record<string, never>
-    Functions: Record<string, never>
+    Functions: {
+      get_court_busy_slots: {
+        Args: { p_court_id: string; p_starts_at: string; p_ends_at: string }
+        Returns: { starts_at: string; ends_at: string }[]
+      }
+    }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
   }
