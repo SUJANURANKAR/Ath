@@ -207,3 +207,83 @@
 .competition-empty p{font-size:10px;color:#9aa5b5;line-height:1.5;max-width:230px;margin:5px 0 0}
 @media(max-width:1000px){.competition-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.competition-section{padding:16px}.competition-heading{align-items:flex-start;flex-direction:column}.competition-lists{grid-template-columns:1fr}.competition-metric{padding:12px;gap:9px}.competition-metric-icon{width:34px;height:34px;flex-basis:34px}.competition-metric strong{font-size:22px}}
+
+
+/* Clash-inspired team finder and roster cards */
+.teams-page-heading{margin-bottom:22px}
+.team-create-panel{max-width:760px;padding:22px;margin-bottom:24px}
+.team-form-title{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.team-form-title h2{font:800 16px Manrope;margin:0 0 4px}
+.team-form-title p,.team-section-heading p{font-size:11px;color:#8d99ab;margin:0;line-height:1.5}
+.team-form-emblem{width:42px;height:42px;border-radius:12px;background:#edf3ff;color:#386fe0;display:grid;place-items:center}
+.team-level-picker{border:0;padding:0;margin:2px 0 8px}
+.team-level-picker legend{font-size:11px;font-weight:800;color:#56647b;margin-bottom:9px}
+.team-level-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.team-level-option{display:grid;gap:5px;text-align:left;padding:11px;border:1px solid #e5eaf2;border-radius:9px;background:#fff;color:#56647b}
+.team-level-option b{text-transform:capitalize;font:800 11px Manrope}
+.team-level-option small{font-size:9px;line-height:1.4;color:#929db0}
+.team-level-option.selected{border-color:#4779e5;background:#f2f6ff;box-shadow:0 0 0 2px #4779e51a;color:#3268cf}
+.team-form-actions{display:flex;justify-content:flex-end;gap:8px}
+.team-requests-panel,.my-teams-section{padding:20px;margin-bottom:22px}
+.team-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.team-section-heading h2{font:800 17px Manrope;color:#24334d;margin:4px 0}
+.team-count-pill{display:inline-flex;align-items:center;white-space:nowrap;border-radius:30px;padding:7px 11px;background:#edf3ff;color:#416fc8;font-size:10px;font-weight:800}
+.team-request-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #edf0f5}
+.team-request-person{display:grid;gap:4px;flex:1}
+.team-request-person b{font-size:11px;color:#35435b}
+.team-request-person small{font-size:10px;color:#98a3b3}
+.team-request-actions{display:flex;gap:7px}
+.team-finder-section{margin-top:26px}
+.team-filter-bar{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;border:1px solid #e8edf4;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 10px #1b2b4a05}
+.team-search{height:40px;display:flex;align-items:center;gap:9px;padding:0 12px;flex:1;min-width:180px;border:1px solid #e4e9f1;border-radius:8px;color:#98a4b5}
+.team-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:11px;color:#34445f}
+.team-filter-bar select{height:40px;min-width:145px;padding:0 30px 0 10px;border:1px solid #e4e9f1;border-radius:8px;background:#fff;color:#53617a;font:inherit;font-size:11px}
+.team-level-chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+.team-level-chip{border:1px solid #e4e9f1;background:#fff;border-radius:30px;padding:7px 12px;color:#718098;font-size:10px;font-weight:700}
+.team-level-chip.active{border-color:#3268e9;background:#edf3ff;color:#3268cf}
+.team-discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.team-clan-card{min-width:0;overflow:hidden;border:1px solid #e7ecf4;border-radius:13px;background:#fff;box-shadow:0 3px 12px #1b2b4a06;transition:transform .16s ease,box-shadow .16s ease}
+.team-clan-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px #1b2b4a0d}
+.team-clan-banner{height:62px;display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:linear-gradient(115deg,#17294c,#274b82);color:#fff}
+.team-clan-crest{width:38px;height:38px;border-radius:11px;background:#ffffff1c;display:grid;place-items:center;color:#dce8ff}
+.team-level-badge{border-radius:20px;padding:5px 9px;text-transform:uppercase;letter-spacing:.5px;font-size:9px;font-weight:900;background:#ffffff20;color:#fff}
+.team-clan-body{padding:15px}
+.team-clan-sport{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#7890b9;font-weight:900}
+.team-clan-body h3{font:800 16px Manrope;color:#25344e;margin:5px 0}
+.team-clan-description{font-size:10px;color:#97a2b2;margin:0 0 13px}
+.team-clan-stats{display:flex;justify-content:space-between;gap:8px;color:#738198;font-size:10px}
+.team-clan-stats span{display:flex;align-items:center;gap:5px;min-width:0}
+.team-clan-stats span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-capacity{height:5px;border-radius:9px;background:#edf1f6;overflow:hidden;margin:9px 0 13px}
+.team-capacity span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4a7ce5,#78a1f3)}
+.team-captain-line{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid #edf0f5;border-bottom:1px solid #edf0f5}
+.team-member-avatar{width:31px;height:31px;flex:0 0 31px;border-radius:50%;display:grid;place-items:center;background:#eaf0fc;color:#416fc8;font:800 12px Manrope}
+.team-captain-line>span:nth-child(2){display:grid;gap:3px;flex:1}
+.team-captain-line small{font-size:8px;letter-spacing:.7px;color:#9aa5b5;font-weight:800}
+.team-captain-line b{font-size:10px;color:#34435d}
+.team-captain-line>svg{color:#d39a38}
+.team-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;flex-wrap:wrap}
+.team-card-actions .button-primary,.team-card-actions .button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0}
+.team-own-label,.team-pending-label{display:flex;align-items:center;gap:5px;color:#6e7e99;font-size:10px;font-weight:700}
+.team-pending-label{color:#b17b2b}
+.team-roster-toggle{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#3e70d2;font-size:10px;font-weight:800;padding:7px 0}
+.team-roster{border-top:1px solid #e9edf4;margin-top:12px;padding-top:11px}
+.team-roster-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.team-roster-heading b{font:800 11px Manrope;color:#35445d}
+.team-roster-heading span{font-size:9px;color:#9aa5b5}
+.team-roster-member{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0f2f6;min-width:0}
+.team-roster-member:last-child{border-bottom:0}
+.team-roster-info{display:grid;gap:3px;min-width:0;flex:1}
+.team-roster-info>b{font-size:10px;color:#35445d;overflow-wrap:anywhere}
+.team-roster-info>small{font-size:9px;color:#929db0}
+.team-roster-info .team-member-bio{white-space:normal;line-height:1.4}
+.team-role-tag{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;border-radius:20px;padding:4px 6px;background:#f1f4f8;color:#78859a;font-size:8px;font-weight:800}
+.team-role-tag.role-captain{background:#fff5df;color:#a77725}
+.team-role-tag.role-vice_captain{background:#edf3ff;color:#4770c9}
+.team-promote-button{border:1px solid #dce6fb;border-radius:6px;background:#f5f8ff;color:#4770c9;padding:5px 6px;font-size:8px;font-weight:800;white-space:nowrap}
+.team-empty-state{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px}
+.team-empty-state>span{width:45px;height:45px;border-radius:13px;background:#edf3ff;color:#5b7fc7;display:grid;place-items:center}
+.team-empty-state>b{font:800 13px Manrope;color:#34435c}
+.team-empty-state p{font-size:10px;color:#97a2b2;margin:0 0 5px}
+@media(max-width:1100px){.team-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.team-discovery-grid{grid-template-columns:1fr}.team-filter-bar{align-items:stretch;flex-direction:column}.team-search{min-width:0}.team-filter-bar select{width:100%}.team-level-options{grid-template-columns:repeat(2,minmax(0,1fr))}.team-request-row{flex-wrap:wrap}.team-request-actions{width:100%;padding-left:42px}.team-section-heading{align-items:flex-start}.team-count-pill{font-size:9px}}
