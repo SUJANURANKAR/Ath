@@ -35,12 +35,17 @@ export default function TeamsPage() {
 
   const refresh = useCallback(async () => {
     if (!user) return
-    const [teamRows, sportRows] = await Promise.all([listTeams(user.id), listSports()])
-    setTeams(teamRows)
+
+    // Load sports independently so a teams/roster query failure cannot leave
+    // both sport selectors empty.
+    const sportRows = await listSports()
     setSports(sportRows)
+    setSportId(current => current || sportRows[0]?.id || '')
+
+    const teamRows = await listTeams(user.id)
+    setTeams(teamRows)
     const captainTeamIds = teamRows.filter(t => t.captain_id === user.id).map(t => t.id)
     setRequests(await listCaptainJoinRequests(captainTeamIds))
-    setSportId(current => current || sportRows[0]?.id || '')
   }, [user])
 
   useEffect(() => {
