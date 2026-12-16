@@ -36,12 +36,6 @@ export default function TeamsPage() {
   const refresh = useCallback(async () => {
     if (!user) return
 
-    // Load sports independently so a teams/roster query failure cannot leave
-    // both sport selectors empty.
-    const sportRows = await listSports()
-    setSports(sportRows)
-    setSportId(current => current || sportRows[0]?.id || '')
-
     const teamRows = await listTeams(user.id)
     setTeams(teamRows)
     const captainTeamIds = teamRows.filter(t => t.captain_id === user.id).map(t => t.id)
@@ -50,10 +44,28 @@ export default function TeamsPage() {
 
   useEffect(() => {
     let active = true
-    refresh().catch((cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : 'Unable to load teams.') })
+    listSports()
+      .then(rows => {
+        if (!active) return
+        setSports(rows)
+        setSportId(current => current || rows[0]?.id || '')
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? `Unable to load sports: ${cause.message}` : 'Unable to load sports.')
+      })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    if (!user) {
+      setLoading(false)
+      return () => { active = false }
+    }
+    refresh().catch((cause: unknown) => { if (active) setError(cause instanceof Error ? `Unable to load teams: ${cause.message}` : 'Unable to load teams.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [refresh])
+  }, [refresh, user])
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
