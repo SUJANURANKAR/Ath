@@ -37,6 +37,7 @@ export interface Team extends Record<string, unknown> {
   team_name: string
   captain_id: UUID
   max_members: number
+  skill_level: 'beginner' | 'intermediate' | 'advanced' | 'master'
   created_at: Timestamp
 }
 
@@ -223,6 +224,10 @@ export type Database = {
     Functions: {
       approve_team_join_request: {
         Args: { p_request_id: string }
+        Returns: undefined
+      }
+      set_team_vice_captain: {
+        Args: { p_team_id: string; p_player_id: string }
         Returns: undefined
       }
       get_court_busy_slots: {
