@@ -11,6 +11,7 @@ import TeamsPage from './pages/teams/TeamsPage'
 import TournamentsPage from './pages/tournaments/TournamentsPage'
 import MatchesPage from './pages/matches/MatchesPage'
 import VenuesPage from './pages/venues/VenuesPage'
+import BookingsPage from './pages/bookings/BookingsPage'
 import CommunityPage from './pages/community/CommunityPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -35,6 +36,7 @@ function AppRoutes() {
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/matches" element={<MatchesPage />} />
             <Route path="/venues" element={<VenuesPage />} />
+            <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
