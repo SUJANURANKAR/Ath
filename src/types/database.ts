@@ -88,6 +88,29 @@ export interface Venue extends Record<string, unknown> {
   updated_at: Timestamp
 }
 
+export interface Court extends Record<string, unknown> {
+  id: UUID
+  venue_id: UUID
+  sport_id: UUID
+  court_name: string
+  surface_type: string | null
+  is_indoor: boolean
+  price_per_hour: number
+  is_active: boolean
+  created_at: Timestamp
+}
+
+export interface Booking extends Record<string, unknown> {
+  id: UUID
+  court_id: UUID
+  player_id: UUID
+  starts_at: Timestamp
+  ends_at: Timestamp
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
+  total_amount: number
+  created_at: Timestamp
+}
+
 export interface CommunityPost extends Record<string, unknown> {
   id: UUID
   community_id: UUID
@@ -148,6 +171,18 @@ export type Database = {
         Insert: Omit<Venue, 'id' | 'created_at' | 'updated_at'>
           & Partial<Pick<Venue, 'id' | 'created_at' | 'updated_at'>>
         Update: Partial<Venue>
+        Relationships: []
+      }
+      courts: {
+        Row: Court
+        Insert: Omit<Court, 'id' | 'created_at'> & Partial<Pick<Court, 'id' | 'created_at' | 'is_active'>>
+        Update: Partial<Court>
+        Relationships: []
+      }
+      bookings: {
+        Row: Booking
+        Insert: Omit<Booking, 'id' | 'created_at' | 'status'> & Partial<Pick<Booking, 'id' | 'created_at' | 'status'>>
+        Update: Partial<Booking>
         Relationships: []
       }
       community_posts: {
