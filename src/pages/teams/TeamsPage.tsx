@@ -128,7 +128,7 @@ export default function TeamsPage() {
 
   return <>
     <section className="page-heading teams-page-heading">
-      <div><div className="eyebrow">FIND YOUR SQUAD</div><h1>Team Finder</h1><p>Discover squads by sport and skill. Check their roster and request to join.</p></div>
+      <div><div className="eyebrow">FIND YOUR SQUAD</div><h1>Teams</h1><p>Discover squads by sport and skill. Check their roster and request to join.</p></div>
       <button className="button-primary" onClick={() => setShowForm(v => !v)}><Plus size={16}/> Create team</button>
     </section>
     {error && <p className="form-error" role="alert">{error}</p>}
