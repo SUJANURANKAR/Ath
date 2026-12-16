@@ -17,8 +17,8 @@ export default function AdminDashboard() {
   const { user, signOut } = useAuth()
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [venues, setVenues] = useState<Venue[]>([])
-  const [tournaments, setTournaments] = useState<{id:string;tournament_name:string;status:string;start_date:string;end_date:string}[]>([])
-  const [matches, setMatches] = useState<{id:string;match_title:string;status:string;scheduled_at:string}[]>([])
+  const [tournaments, setTournaments] = useState<{ id: string; tournament_name: string; status: string; start_date: string; end_date: string }[]>([])
+  const [matches, setMatches] = useState<{ id: string; match_title: string; status: string; scheduled_at: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [message, setMessage] = useState('')
@@ -38,6 +38,10 @@ export default function AdminDashboard() {
     else setProfiles((profileResult.data ?? []) as Profile[])
     if (venueResult.error) setError(venueResult.error.message)
     else setVenues((venueResult.data ?? []) as Venue[])
+    if (tournamentResult.error) setError(tournamentResult.error.message)
+    else setTournaments(tournamentResult.data ?? [])
+    if (matchResult.error) setError(matchResult.error.message)
+    else setMatches(matchResult.data ?? [])
     setLoading(false)
   }, [])
 
@@ -81,12 +85,12 @@ export default function AdminDashboard() {
   }
 
   const venueManagers = profiles.filter(profile => profile.role === 'venue_manager').length
-  const pendingManagerRequests = profiles.filter(profile => profile.requested_role === 'venue_manager' && profile.role !== 'venue_manager').length
-  const upcomingTournaments = tournaments.filter(t => t.status === 'upcoming' || t.status === 'registration_open')
-  const liveTournaments = tournaments.filter(t => t.status === 'in_progress')
-  const upcomingMatches = matches.filter(m => m.status === 'scheduled' && new Date(m.scheduled_at) >= new Date())
-  const liveMatches = matches.filter(m => m.status === 'ongoing')
   const players = profiles.filter(profile => profile.role === 'player').length
+  const pendingManagerRequests = profiles.filter(profile => profile.requested_role === 'venue_manager' && profile.role !== 'venue_manager').length
+  const liveTournaments = tournaments.filter(t => t.status === 'in_progress')
+  const upcomingTournaments = tournaments.filter(t => t.status === 'upcoming' || t.status === 'registration_open')
+  const liveMatches = matches.filter(m => m.status === 'ongoing')
+  const upcomingMatches = matches.filter(m => m.status === 'scheduled' && new Date(m.scheduled_at) >= new Date())
   const orderedVenues = [...venues].sort((a, b) =>
     (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)
     || b.created_at.localeCompare(a.created_at)
@@ -101,12 +105,29 @@ export default function AdminDashboard() {
       <div className="stats-grid">
         <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Total accounts</small><strong>{profiles.length}</strong></article>
         <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Players</small><strong>{players}</strong></article>
-        <article className="stat-card"><span className="stat-icon"><Building2 size={18}/></span><small>Verified venue managers</small><strong>{venueManagers}</strong></article>\n        <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Pending manager approvals</small><strong>{pendingManagerRequests}</strong></article>
+        <article className="stat-card"><span className="stat-icon"><Building2 size={18}/></span><small>Verified venue managers</small><strong>{venueManagers}</strong></article>
+        <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Pending manager approvals</small><strong>{pendingManagerRequests}</strong></article>
         <article className="stat-card"><span className="stat-icon"><ShieldCheck size={18}/></span><small>Your access</small><strong>Admin</strong></article>
       </div>
 
       {message && <p className="form-success" role="status">{message}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
+
+      <section className="content-card">
+        <div className="card-heading"><div><h2>Competition overview</h2><p className="muted-note">Live and upcoming tournaments and matches.</p></div></div>
+        <div className="stats-grid">
+          <article className="stat-card"><span className="stat-icon"><Trophy size={18}/></span><small>Live tournaments</small><strong>{liveTournaments.length}</strong></article>
+          <article className="stat-card"><span className="stat-icon"><Trophy size={18}/></span><small>Upcoming tournaments</small><strong>{upcomingTournaments.length}</strong></article>
+          <article className="stat-card"><span className="stat-icon"><CalendarDays size={18}/></span><small>Live matches</small><strong>{liveMatches.length}</strong></article>
+          <article className="stat-card"><span className="stat-icon"><CalendarDays size={18}/></span><small>Upcoming matches</small><strong>{upcomingMatches.length}</strong></article>
+        </div>
+        <div className="venue-dashboard-grid">
+          <article><h3>Live tournaments</h3>{liveTournaments.length ? liveTournaments.map(t => <p key={t.id}>{t.tournament_name}</p>) : <p className="muted-note">No live tournaments.</p>}</article>
+          <article><h3>Upcoming tournaments</h3>{upcomingTournaments.slice(0, 5).map(t => <p key={t.id}>{t.tournament_name} · {t.start_date}</p>)}</article>
+          <article><h3>Live matches</h3>{liveMatches.length ? liveMatches.map(m => <p key={m.id}>{m.match_title}</p>) : <p className="muted-note">No live matches.</p>}</article>
+          <article><h3>Upcoming matches</h3>{upcomingMatches.slice(0, 5).map(m => <p key={m.id}>{m.match_title} · {new Date(m.scheduled_at).toLocaleString()}</p>)}</article>
+        </div>
+      </section>
 
       <section className="content-card">
         <div className="card-heading">
@@ -152,7 +173,7 @@ export default function AdminDashboard() {
                     <td>{profile.requested_role === 'venue_manager' ? <span className="status-tag">Venue request</span> : profile.requested_role === 'admin' ? <span className="status-tag">Admin request</span> : <span className="muted-note">Player</span>}</td>
                     <td><span className="status-tag">{profile.role.replace('_', ' ')}</span></td>
                     <td>
-                      {profile.role === 'admin' ? <span className="muted-note">Administrator</span> : (
+                      {profile.role === 'admin' ? <span className="muted-note">Administrator</span> : profile.requested_role === 'venue_manager' && profile.role !== 'venue_manager' ? <button className="button-primary" disabled={busyId === profile.id} onClick={() => void changeRole(profile, 'venue_manager')}>Verify manager</button> : (
                         <select aria-label={`Role for ${profile.full_name}`} value={profile.role} disabled={busyId === profile.id || profile.id === user?.id} onChange={event => void changeRole(profile, event.target.value as ManagedRole)}>
                           <option value="player">Player</option><option value="venue_manager">Venue manager</option>
                         </select>
