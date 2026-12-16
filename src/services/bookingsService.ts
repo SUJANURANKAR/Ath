@@ -7,6 +7,8 @@ export interface BookableCourt extends Court {
   venue_address: string
 }
 
+export interface BusySlot { starts_at: string; ends_at: string }
+
 export interface BookingWithCourt extends Booking {
   court_name: string
   venue_name: string
@@ -49,7 +51,7 @@ export async function listMyBookings(playerId: string): Promise<BookingWithCourt
   })
 }
 
-export async function listCourtBookings(courtId: string, day: string): Promise<Booking[]> {
+export async function listCourtBookings(courtId: string, day: string): Promise<BusySlot[]> {
   if (!supabase) throw new Error('Supabase is not configured.')
   const start = new Date(`${day}T00:00:00`)
   const end = new Date(start)
@@ -60,16 +62,7 @@ export async function listCourtBookings(courtId: string, day: string): Promise<B
     p_ends_at: end.toISOString(),
   })
   if (error) throw error
-  return (data ?? []).map((slot, index) => ({
-    id: `busy-${index}`,
-    court_id: courtId,
-    player_id: '',
-    starts_at: slot.starts_at,
-    ends_at: slot.ends_at,
-    status: 'confirmed',
-    total_amount: 0,
-    created_at: slot.starts_at,
-  }))
+  return data ?? []
 }
 
 export async function createBooking(input: {
