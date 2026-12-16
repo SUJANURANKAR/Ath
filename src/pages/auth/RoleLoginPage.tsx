@@ -45,6 +45,7 @@ export default function RoleLoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [resetMessage, setResetMessage] = useState('')
   const navigate = useNavigate()
   const { user } = useAuth()
 
@@ -87,6 +88,17 @@ export default function RoleLoginPage() {
     }
   }
 
+  async function handleForgotPassword() {
+    if (!supabase || !email.trim()) { setError('Enter your account email address first.'); return }
+    setBusy(true); setError(''); setResetMessage('')
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` })
+      if (resetError) throw resetError
+      setResetMessage('Password reset email sent. Open the newest email to choose a new password.')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to send reset email.') }
+    finally { setBusy(false) }
+  }
+
   return (
     <div className="auth-card">
       <div className="auth-eyebrow">{config.eyebrow}</div>
@@ -113,6 +125,8 @@ export default function RoleLoginPage() {
           <input id={`${portal}-password`} type="password" autoComplete="current-password" value={password}
             onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required />
         </label>
+        <button type="button" className="auth-forgot-link" onClick={() => void handleForgotPassword()} disabled={busy}>Forgot password?</button>
+        {resetMessage && <p className="form-success" role="status">{resetMessage}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button-primary" type="submit" disabled={busy}>
           {busy ? 'Signing in…' : `Sign in as ${config.roleLabel}`}
