@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, MapPin, Search, Star, Phone, UserRound, Building2, X, CheckCircle2, Dumbbell } from 'lucide-react'
+import { ArrowLeft, MapPin, Search, Star, Phone, UserRound, Building2, CheckCircle2 } from 'lucide-react'
 import { listVenueDiscovery, type VenueDiscoveryItem } from '../../services/venuesService'
 
 export default function VenuesPage() {
