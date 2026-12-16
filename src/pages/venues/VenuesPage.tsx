@@ -1,46 +1,40 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MapPin, Search } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
-import type { Venue } from '../../types/database'
+import { ArrowLeft, MapPin, Search, Star, Phone, UserRound, Building2, X, CheckCircle2, Dumbbell } from 'lucide-react'
+import { listVenueDiscovery, type VenueDiscoveryItem } from '../../services/venuesService'
 
 export default function VenuesPage() {
-  const [venues, setVenues] = useState<Venue[]>([])
+  const [venues, setVenues] = useState<VenueDiscoveryItem[]>([])
   const [search, setSearch] = useState('')
   const [city, setCity] = useState('all')
+  const [selected, setSelected] = useState<VenueDiscoveryItem | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
-    async function load() {
-      if (!supabase) { setError('Supabase is not configured.'); setLoading(false); return }
-      const { data, error: queryError } = await supabase.from('venues').select('*').eq('status', 'approved').order('venue_name')
-      if (!active) return
-      if (queryError) setError(queryError.message)
-      else setVenues((data ?? []) as Venue[])
-      setLoading(false)
-    }
-    void load()
+    listVenueDiscovery().then(rows => { if (active) setVenues(rows) })
+      .catch(e => { if (active) setError(e instanceof Error ? e.message : 'Unable to load venues') })
+      .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
 
   const cities = useMemo(() => [...new Set(venues.map(v => v.city).filter(Boolean))].sort(), [venues])
   const filtered = useMemo(() => venues.filter(v =>
     (city === 'all' || v.city === city) &&
-    [v.venue_name, v.description ?? '', v.address, v.city, v.postal_code ?? '']
+    [v.venue_name, v.description ?? '', v.address, v.city, v.postal_code ?? '', v.owner_name, ...(v.sports ?? [])]
       .some(value => value.toLowerCase().includes(search.toLowerCase().trim()))
   ), [venues, city, search])
 
+  if (selected) return <main className="venue-detail-page">
+    <div className="venue-detail-top"><button className="venue-back-button" onClick={() => setSelected(null)}><ArrowLeft size={17}/> Back to venues</button><span className="venue-detail-verified"><CheckCircle2 size={14}/> AthletiQ verified</span></div>
+    <section className="venue-detail-hero"><div className="venue-detail-hero-art"><Building2 size={58}/><span>SPORTS FACILITY</span></div><div className="venue-detail-title"><div className="eyebrow">VENUE DETAILS</div><h1>{selected.venue_name}</h1><p><MapPin size={15}/>{selected.address}, {selected.city}{selected.postal_code ? ' · ' + selected.postal_code : ''}</p><div className="venue-rating-large"><Star size={18} fill="currentColor"/><b>{selected.average_rating === null ? 'New' : selected.average_rating.toFixed(1)}</b><span>{selected.review_count} {selected.review_count === 1 ? 'review' : 'reviews'}</span></div></div></section>
+    <div className="venue-detail-columns"><section className="content-card venue-detail-section"><h2>About this venue</h2><p>{selected.description || 'More information about this sports facility will be added soon.'}</p><div className="venue-detail-facts"><div><span>Courts</span><b>{selected.court_count}</b></div><div><span>Turfs</span><b>{selected.turf_count}</b></div><div><span>Sports</span><b>{selected.sports?.length ?? 0}</b></div></div><h3>Sports available</h3><div className="venue-chip-list">{(selected.sports ?? []).length ? selected.sports.map(s => <span key={s}>{s}</span>) : <small>Sports information not provided.</small>}</div><h3>Amenities</h3><div className="venue-chip-list">{(selected.amenities ?? []).length ? selected.amenities.map(a => <span key={a}>{a}</span>) : <small>Amenities information not provided.</small>}</div>{selected.view_details && <><h3>Venue and facility details</h3><p>{selected.view_details}</p></>}</section><aside className="content-card venue-owner-card"><div className="venue-owner-avatar"><UserRound size={23}/></div><div className="eyebrow">VENUE MANAGER</div><h2>{selected.owner_name}</h2><p>Verified venue contact</p>{selected.owner_phone ? <a className="venue-contact-button" href={`tel:${selected.owner_phone}`}><Phone size={15}/> Call {selected.owner_phone}</a> : <p className="muted-note">Contact number not available.</p>}<div className="venue-owner-rating"><Star size={15} fill="currentColor"/><b>{selected.average_rating === null ? 'Not rated yet' : selected.average_rating.toFixed(1) + ' / 5'}</b><span>{selected.review_count} reviews</span></div></aside></div>
+  </main>
+
   return <>
     <section className="page-heading"><div><div className="eyebrow">PLAY NEAR YOU</div><h1>Discover venues</h1><p>Explore sports facilities approved by AthletiQ.</p></div></section>
-    <section className="venue-discovery-filters">
-      <label className="search-field"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search venue, facility or location…" aria-label="Search venues"/></label>
-      <label className="venue-city-filter"><span>City</span><select value={city} onChange={e => setCity(e.target.value)} aria-label="Filter venues by city"><option value="all">All cities</option>{cities.map(item => <option key={item} value={item}>{item}</option>)}</select></label>
-    </section>
+    <section className="venue-discovery-filters"><label className="search-field"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search venue, sport or location…" aria-label="Search venues"/></label><label className="venue-city-filter"><span>City</span><select value={city} onChange={e => setCity(e.target.value)} aria-label="Filter venues by city"><option value="all">All cities</option>{cities.map(item => <option key={item} value={item}>{item}</option>)}</select></label></section>
     {error && <p className="form-error" role="alert">{error}</p>}
-    {loading ? <div className="content-card empty-panel">Loading approved venues…</div> : filtered.length ? <section className="team-grid">{filtered.map(venue => <article className="content-card team-card venue-discovery-card" key={venue.id}>
-      <div className="team-card-icon"><MapPin/></div><div className="team-card-sport">APPROVED VENUE</div><h2>{venue.venue_name}</h2>
-      <p>{venue.description || 'Sports facility'}</p><div className="venue-address"><MapPin size={14}/><span>{venue.address}, {venue.city}{venue.postal_code ? ` · ${venue.postal_code}` : ''}</span></div>
-    </article>)}</section> : <div className="content-card empty-panel"><MapPin/><b>No approved venues found</b><span>{search || city !== 'all' ? 'Try changing your search or city filter.' : 'Approved venue listings will appear here after administrator review.'}</span></div>}
+    {loading ? <div className="content-card empty-panel">Loading approved venues…</div> : filtered.length ? <><div className="venue-results-count"><b>{filtered.length} venues</b><span>Verified sports facilities</span></div><section className="team-grid venue-discovery-grid">{filtered.map(venue => <button type="button" className="content-card venue-discovery-card" key={venue.id} onClick={() => setSelected(venue)}><div className="venue-card-art"><Building2 size={29}/><span>SPORTS FACILITY</span><span className="venue-verified-pill"><CheckCircle2 size={12}/> Verified</span></div><div className="venue-card-content"><div className="team-card-sport">APPROVED VENUE</div><h2>{venue.venue_name}</h2><div className="venue-card-rating"><Star size={14} fill="currentColor"/><b>{venue.average_rating === null ? 'New' : venue.average_rating.toFixed(1)}</b><span>({venue.review_count} {venue.review_count === 1 ? 'review' : 'reviews'})</span></div><p className="venue-card-location"><MapPin size={13}/>{venue.address}, {venue.city}{venue.postal_code ? ' · ' + venue.postal_code : ''}</p><div className="venue-card-tags">{(venue.sports ?? []).slice(0,3).map(s => <span key={s}>{s}</span>)}{(venue.sports ?? []).length > 3 && <span>+{venue.sports.length - 3}</span>}</div><div className="venue-card-footer"><span><UserRound size={13}/>{venue.owner_name}</span><b>View details <span aria-hidden="true">→</span></b></div></div></button>)}</section></> : <div className="content-card empty-panel"><MapPin/><b>No approved venues found</b><span>{search || city !== 'all' ? 'Try changing your search or city filter.' : 'Approved venue listings will appear here after administrator review.'}</span></div>}
   </>
 }
