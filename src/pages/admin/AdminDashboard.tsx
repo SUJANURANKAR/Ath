@@ -113,19 +113,34 @@ export default function AdminDashboard() {
       {message && <p className="form-success" role="status">{message}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <section className="content-card">
-        <div className="card-heading"><div><h2>Competition overview</h2><p className="muted-note">Live and upcoming tournaments and matches.</p></div></div>
-        <div className="stats-grid">
-          <article className="stat-card"><span className="stat-icon"><Trophy size={18}/></span><small>Live tournaments</small><strong>{liveTournaments.length}</strong></article>
-          <article className="stat-card"><span className="stat-icon"><Trophy size={18}/></span><small>Upcoming tournaments</small><strong>{upcomingTournaments.length}</strong></article>
-          <article className="stat-card"><span className="stat-icon"><CalendarDays size={18}/></span><small>Live matches</small><strong>{liveMatches.length}</strong></article>
-          <article className="stat-card"><span className="stat-icon"><CalendarDays size={18}/></span><small>Upcoming matches</small><strong>{upcomingMatches.length}</strong></article>
+      <section className="competition-section">
+        <div className="competition-heading">
+          <div><div className="eyebrow">SPORTS ACTIVITY</div><h2>Competition overview</h2><p>Track what's happening now and what's coming next across AthletiQ.</p></div>
+          <button className="button-secondary" onClick={() => void loadDashboard()}><RefreshCw size={14}/> Refresh activity</button>
         </div>
-        <div className="venue-dashboard-grid">
-          <article><h3>Live tournaments</h3>{liveTournaments.length ? liveTournaments.map(t => <p key={t.id}>{t.tournament_name}</p>) : <p className="muted-note">No live tournaments.</p>}</article>
-          <article><h3>Upcoming tournaments</h3>{upcomingTournaments.slice(0, 5).map(t => <p key={t.id}>{t.tournament_name} · {t.start_date}</p>)}</article>
-          <article><h3>Live matches</h3>{liveMatches.length ? liveMatches.map(m => <p key={m.id}>{m.match_title}</p>) : <p className="muted-note">No live matches.</p>}</article>
-          <article><h3>Upcoming matches</h3>{upcomingMatches.slice(0, 5).map(m => <p key={m.id}>{m.match_title} · {new Date(m.scheduled_at).toLocaleString()}</p>)}</article>
+        <div className="competition-metrics">
+          <article className="competition-metric metric-live"><span className="competition-metric-icon"><Trophy size={19}/></span><div><small>Live tournaments</small><strong>{liveTournaments.length}</strong><span>{liveTournaments.length ? 'Currently in progress' : 'No tournaments in progress'}</span></div></article>
+          <article className="competition-metric"><span className="competition-metric-icon"><Trophy size={19}/></span><div><small>Upcoming tournaments</small><strong>{upcomingTournaments.length}</strong><span>Open or scheduled events</span></div></article>
+          <article className="competition-metric metric-live"><span className="competition-metric-icon"><CalendarDays size={19}/></span><div><small>Live matches</small><strong>{liveMatches.length}</strong><span>{liveMatches.length ? 'Matches underway' : 'No matches underway'}</span></div></article>
+          <article className="competition-metric"><span className="competition-metric-icon"><CalendarDays size={19}/></span><div><small>Upcoming matches</small><strong>{upcomingMatches.length}</strong><span>Scheduled fixtures ahead</span></div></article>
+        </div>
+        <div className="competition-lists">
+          <article className="competition-list-card">
+            <div className="competition-list-heading"><span className="competition-list-icon live-icon"><Trophy size={16}/></span><div><h3>Live tournaments</h3><p>Competitions happening now</p></div><span className="competition-count">{liveTournaments.length}</span></div>
+            {liveTournaments.length ? <div className="competition-items">{liveTournaments.map(t => <div className="competition-item" key={t.id}><span className="activity-dot live-dot"/><div><b>{t.tournament_name}</b><small>{t.start_date} – {t.end_date}</small></div><span className="activity-pill live-pill">Live</span></div>)}</div> : <div className="competition-empty"><span className="empty-sport-icon"><Trophy size={21}/></span><b>No tournaments live right now</b><p>When an event moves to in progress, it will appear here.</p></div>}
+          </article>
+          <article className="competition-list-card">
+            <div className="competition-list-heading"><span className="competition-list-icon"><Trophy size={16}/></span><div><h3>Upcoming tournaments</h3><p>Next competitions on the calendar</p></div><span className="competition-count">{upcomingTournaments.length}</span></div>
+            {upcomingTournaments.length ? <div className="competition-items">{upcomingTournaments.slice(0,5).map(t => <div className="competition-item" key={t.id}><span className="activity-dot upcoming-dot"/><div><b>{t.tournament_name}</b><small>Starts {new Date(t.start_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></div><span className="activity-pill upcoming-pill">{t.status === 'registration_open' ? 'Registration' : 'Upcoming'}</span></div>)}</div> : <div className="competition-empty"><span className="empty-sport-icon"><Trophy size={21}/></span><b>No upcoming tournaments</b><p>Newly scheduled competitions will appear here.</p></div>}
+          </article>
+          <article className="competition-list-card">
+            <div className="competition-list-heading"><span className="competition-list-icon live-icon"><CalendarDays size={16}/></span><div><h3>Live matches</h3><p>Fixtures currently underway</p></div><span className="competition-count">{liveMatches.length}</span></div>
+            {liveMatches.length ? <div className="competition-items">{liveMatches.map(m => <div className="competition-item" key={m.id}><span className="activity-dot live-dot"/><div><b>{m.match_title}</b><small>{new Date(m.scheduled_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div><span className="activity-pill live-pill">Live</span></div>)}</div> : <div className="competition-empty"><span className="empty-sport-icon"><CalendarDays size={21}/></span><b>No matches in progress</b><p>Live fixtures will be highlighted here as they begin.</p></div>}
+          </article>
+          <article className="competition-list-card">
+            <div className="competition-list-heading"><span className="competition-list-icon"><CalendarDays size={16}/></span><div><h3>Upcoming matches</h3><p>Next scheduled fixtures</p></div><span className="competition-count">{upcomingMatches.length}</span></div>
+            {upcomingMatches.length ? <div className="competition-items">{upcomingMatches.slice(0,5).map(m => <div className="competition-item" key={m.id}><span className="activity-dot upcoming-dot"/><div><b>{m.match_title}</b><small>{new Date(m.scheduled_at).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div><span className="activity-pill upcoming-pill">Scheduled</span></div>)}</div> : <div className="competition-empty"><span className="empty-sport-icon"><CalendarDays size={21}/></span><b>No upcoming matches</b><p>Scheduled matches will appear here.</p></div>}
+          </article>
         </div>
       </section>
 
