@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ShieldCheck, Users, Building2, RefreshCw, Check, X } from 'lucide-react'
+import { ShieldCheck, Users, Building2, RefreshCw, Check, X, Trophy, CalendarDays } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabase'
 import type { Profile, Venue } from '../../types/database'
@@ -17,6 +17,8 @@ export default function AdminDashboard() {
   const { user, signOut } = useAuth()
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [venues, setVenues] = useState<Venue[]>([])
+  const [tournaments, setTournaments] = useState<{id:string;tournament_name:string;status:string;start_date:string;end_date:string}[]>([])
+  const [matches, setMatches] = useState<{id:string;match_title:string;status:string;scheduled_at:string}[]>([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [message, setMessage] = useState('')
@@ -26,9 +28,11 @@ export default function AdminDashboard() {
     if (!supabase) return
     setLoading(true)
     setError('')
-    const [profileResult, venueResult] = await Promise.all([
+    const [profileResult, venueResult, tournamentResult, matchResult] = await Promise.all([
       supabase.from('profiles').select('*').order('created_at', { ascending: false }),
       supabase.from('venues').select('*').order('created_at', { ascending: false }),
+      supabase.from('tournaments').select('id,tournament_name,status,start_date,end_date').order('start_date'),
+      supabase.from('matches').select('id,match_title,status,scheduled_at').order('scheduled_at'),
     ])
     if (profileResult.error) setError(profileResult.error.message)
     else setProfiles((profileResult.data ?? []) as Profile[])
@@ -77,6 +81,11 @@ export default function AdminDashboard() {
   }
 
   const venueManagers = profiles.filter(profile => profile.role === 'venue_manager').length
+  const pendingManagerRequests = profiles.filter(profile => profile.requested_role === 'venue_manager' && profile.role !== 'venue_manager').length
+  const upcomingTournaments = tournaments.filter(t => t.status === 'upcoming' || t.status === 'registration_open')
+  const liveTournaments = tournaments.filter(t => t.status === 'in_progress')
+  const upcomingMatches = matches.filter(m => m.status === 'scheduled' && new Date(m.scheduled_at) >= new Date())
+  const liveMatches = matches.filter(m => m.status === 'ongoing')
   const players = profiles.filter(profile => profile.role === 'player').length
   const orderedVenues = [...venues].sort((a, b) =>
     (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)
@@ -92,7 +101,7 @@ export default function AdminDashboard() {
       <div className="stats-grid">
         <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Total accounts</small><strong>{profiles.length}</strong></article>
         <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Players</small><strong>{players}</strong></article>
-        <article className="stat-card"><span className="stat-icon"><Building2 size={18}/></span><small>Venue managers</small><strong>{venueManagers}</strong></article>
+        <article className="stat-card"><span className="stat-icon"><Building2 size={18}/></span><small>Verified venue managers</small><strong>{venueManagers}</strong></article>\n        <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Pending manager approvals</small><strong>{pendingManagerRequests}</strong></article>
         <article className="stat-card"><span className="stat-icon"><ShieldCheck size={18}/></span><small>Your access</small><strong>Admin</strong></article>
       </div>
 
