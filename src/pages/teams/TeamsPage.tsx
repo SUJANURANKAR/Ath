@@ -74,8 +74,16 @@ export default function TeamsPage() {
     try {
       await createTeam({ team_name: teamName, sport_id: sportId, captain_id: user.id, max_members: maxMembers, skill_level: skillLevel })
       setTeamName(''); setShowForm(false); setSuccess('Your team has been created. You are its captain.')
-      await refresh()
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create team.') }
+      try {
+        await refresh()
+      } catch (refreshCause) {
+        const detail = refreshCause instanceof Error ? refreshCause.message : 'Unknown refresh error.'
+        setError(`Team created successfully, but the team directory could not refresh: ${detail}`)
+      }
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : 'Unknown database error.'
+      setError(`Unable to create team: ${detail}`)
+    }
     finally { setBusy(false) }
   }
 
