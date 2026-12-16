@@ -94,6 +94,15 @@ export interface Venue extends Record<string, unknown> {
   address: string
   city: string
   postal_code: string | null
+  manager_contact: string | null
+  court_count: number
+  turf_count: number
+  sports: string[]
+  amenities: string[]
+  view_details: string | null
+  latitude: number | null
+  longitude: number | null
+  photos: string[]
   status: 'draft' | 'pending' | 'approved' | 'rejected'
   created_at: Timestamp
   updated_at: Timestamp
