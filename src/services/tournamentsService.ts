@@ -24,8 +24,9 @@ export async function updateTournamentStatus(id: string, creatorId: string, stat
   return data
 }
 
-export async function deleteTournament(id: string, creatorId: string): Promise<void> {
+export async function deleteTournament(id: string): Promise<void> {
   if (!supabase) throw new Error('Supabase is not configured.')
-  const { error } = await supabase.from('tournaments').delete().eq('id', id).eq('created_by', creatorId)
+  // RLS allows the creator or an authenticated admin to delete this tournament.
+  const { error } = await supabase.from('tournaments').delete().eq('id', id)
   if (error) throw error
 }
