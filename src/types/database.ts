@@ -126,6 +126,16 @@ export interface Venue extends Record<string, unknown> {
   updated_at: Timestamp
 }
 
+export interface Review extends Record<string, unknown> {
+  id: UUID
+  player_id: UUID
+  venue_id: UUID
+  rating: number
+  comment: string | null
+  created_at: Timestamp
+  updated_at: Timestamp
+}
+
 export interface Court extends Record<string, unknown> {
   id: UUID
   venue_id: UUID
@@ -215,6 +225,13 @@ export type Database = {
         Insert: Omit<Venue, 'id' | 'created_at' | 'updated_at'>
           & Partial<Pick<Venue, 'id' | 'created_at' | 'updated_at'>>
         Update: Partial<Venue>
+        Relationships: []
+      }
+      reviews: {
+        Row: Review
+        Insert: Omit<Review, 'id' | 'created_at' | 'updated_at'>
+          & Partial<Pick<Review, 'id' | 'created_at' | 'updated_at'>>
+        Update: Partial<Review>
         Relationships: []
       }
       courts: {
