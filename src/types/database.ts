@@ -247,6 +247,12 @@ export type Database = {
         Args: { p_team_id: string; p_player_id: string }
         Returns: undefined
       }
+      list_my_tournament_team_registrations: {
+        Args: Record<string, never>
+        Returns: { registration_id:string; tournament_id:string; team_id:string; registration_status:string; tournament_name:string; team_name:string; start_date:string; min_players_per_team:number; consent_player_id:string|null; player_name:string|null; agreed:boolean|null; responded_at:string|null; is_team_captain:boolean }[]
+      }
+      request_tournament_team_registration: { Args:{p_tournament_id:string;p_team_id:string}; Returns:string }
+      respond_tournament_team_consent: { Args:{p_registration_id:string;p_agreed:boolean}; Returns:string }
       get_court_busy_slots: {
         Args: { p_court_id: string; p_starts_at: string; p_ends_at: string }
         Returns: { starts_at: string; ends_at: string }[]
