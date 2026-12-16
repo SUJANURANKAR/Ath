@@ -6,6 +6,7 @@ import AppLayout from './layouts/AppLayout'
 import AuthLayout from './layouts/AuthLayout'
 import RoleLoginPage from './pages/auth/RoleLoginPage'
 import SignupPage from './pages/auth/SignupPage'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import TeamsPage from './pages/teams/TeamsPage'
 import TournamentsPage from './pages/tournaments/TournamentsPage'
@@ -26,6 +27,7 @@ function AppRoutes() {
         <Route path="/venue/login" element={<RoleLoginPage />} />
         <Route path="/player/login" element={<RoleLoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
