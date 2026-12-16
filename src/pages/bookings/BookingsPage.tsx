@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { CalendarClock, MapPin, Clock, Ticket, XCircle } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { cancelBooking, createBooking, listBookableCourts, listCourtBookings, listMyBookings, type BookableCourt, type BookingWithCourt } from '../../services/bookingsService'
-import type { Booking } from '../../types/database'
+import type { BusySlot } from '../../services/bookingsService'
 
 function localDate(date: Date) {
   const year = date.getFullYear()
@@ -29,7 +29,7 @@ export default function BookingsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [occupied, setOccupied] = useState<Booking[]>([])
+  const [occupied, setOccupied] = useState<BusySlot[]>([])
 
   const refresh = useCallback(async () => {
     if (!user) return
