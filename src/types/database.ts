@@ -74,6 +74,18 @@ export interface Tournament extends Record<string, unknown> {
   venue_responded_at: Timestamp | null
   is_published: boolean
   published_at: Timestamp | null
+  quoted_amount: number | null
+  additional_charges: number
+  total_amount: number | null
+  quotation_note: string | null
+  quotation_status: 'pending' | 'sent' | 'accepted' | 'declined'
+  quotation_sent_at: Timestamp | null
+  payment_status: 'unpaid' | 'confirmation_submitted' | 'verified' | 'rejected'
+  payment_reference: string | null
+  payment_note: string | null
+  payment_confirmation_submitted_at: Timestamp | null
+  payment_verified_at: Timestamp | null
+  payment_verified_by: UUID | null
 }
 
 export interface Match extends Record<string, unknown> {
