@@ -157,7 +157,7 @@ export interface TournamentVenueInfo {
   courts: Array<{
     id: string
     name: string
-    surface: string
+    surface: string | null
     indoor: boolean
     price_per_hour: number
     sport_name: string
