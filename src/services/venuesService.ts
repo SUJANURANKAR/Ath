@@ -111,3 +111,39 @@ export async function submitVenueReview(
   )
   if (error) throw error
 }
+
+
+export interface VenueReviewItem {
+  id: string
+  player_id: string
+  player_name: string
+  rating: number
+  comment: string | null
+  created_at: string
+}
+
+export async function listVenueReviews(venueId: string): Promise<VenueReviewItem[]> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { data: reviewRows, error } = await supabase
+    .from('reviews')
+    .select('id,player_id,rating,comment,created_at')
+    .eq('venue_id', venueId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+
+  const rows = reviewRows ?? []
+  if (!rows.length) return []
+
+  // Profile names are visible to signed-in users; public visitors still see every review.
+  const playerIds = [...new Set(rows.map(review => review.player_id))]
+  const { data: players } = await supabase
+    .from('profiles')
+    .select('id,full_name')
+    .in('id', playerIds)
+  const playerNames = new Map((players ?? []).map(player => [player.id, player.full_name]))
+
+  return rows.map(review => ({
+    ...review,
+    player_name: playerNames.get(review.player_id) || 'AthletiQ player',
+  }))
+}
