@@ -407,3 +407,24 @@
 .venue-public-review>p{margin:11px 0 0 44px;color:#66748a;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .venue-public-review>p.venue-review-no-comment{color:#9aa5b4;font-style:italic}
 .venue-reviews-empty{padding:18px;border:1px dashed #dce4ef;border-radius:9px;color:#8b96a7;font-size:11px;text-align:center}
+
+
+/* Tournament venue manager and turf details */
+.tournament-venue-info{margin:14px 0;padding:13px;border:1px solid #e5ebf4;border-radius:11px;background:#fbfcff;display:grid;gap:12px}
+.tournament-venue-info-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#34435b;font-size:11px}
+.tournament-venue-info-heading>span{padding:4px 8px;border-radius:20px;background:#edf3ff;color:#3268e9;font-size:10px;font-weight:800}
+.tournament-venue-manager{display:flex;align-items:center;gap:9px;min-width:0}
+.tournament-venue-manager-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:50%;background:#eaf1ff;color:#3268e9;font-size:12px;font-weight:800}
+.tournament-venue-manager>div{display:grid;gap:3px;min-width:0}
+.tournament-venue-manager>div small{color:#8995a7;font-size:8px;font-weight:800;letter-spacing:1px}
+.tournament-venue-manager>div b{color:#34435b;font-size:11px}
+.tournament-venue-call{margin-left:auto;padding:8px 10px;border-radius:7px;background:#3268e9;color:#fff;font-size:10px;font-weight:800;text-decoration:none;white-space:nowrap}
+.tournament-venue-no-phone{margin-left:auto;color:#9aa5b4;font-size:9px;text-align:right}
+.tournament-venue-courts{display:grid;gap:7px;padding-top:10px;border-top:1px solid #e9edf4}
+.tournament-venue-courts> b{color:#53617a;font-size:10px}
+.tournament-venue-court{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #edf0f5;border-radius:8px;background:#fff}
+.tournament-venue-court>span{display:grid;gap:4px;min-width:0}
+.tournament-venue-court>span b{color:#34435b;font-size:10px}
+.tournament-venue-court small{color:#8b96a7;font-size:9px}
+.tournament-venue-court>strong{color:#263750;font-size:11px;white-space:nowrap}
+.tournament-venue-court>strong small{font-weight:500}
