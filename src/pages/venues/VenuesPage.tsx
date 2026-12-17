@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ArrowLeft, MapPin, Search, Star, Phone, UserRound, Building2, CheckCircle2 } from 'lucide-react'
 import { listVenueDiscovery, submitVenueReview, type VenueDiscoveryItem } from '../../services/venuesService'
 import { useAuth } from '../../context/AuthContext'
@@ -25,7 +25,7 @@ export default function VenuesPage() {
     return () => { active = false }
   }, [])
 
-  async function handleReviewSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleReviewSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!selected || !user) {
       setReviewError('Please sign in as a player to submit a review.')
