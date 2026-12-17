@@ -361,3 +361,29 @@
 .venue-owner-rating b{font-size:11px;color:#34425b}.venue-owner-rating span{font-size:10px;color:#929db0}
 @media(max-width:800px){.venue-detail-page{padding:20px 0}.venue-detail-hero{grid-template-columns:1fr;gap:17px}.venue-detail-hero-art{height:140px}.venue-detail-columns{grid-template-columns:1fr}}
 @media(max-width:620px){.venue-card-art{height:95px}.venue-detail-title h1{font-size:22px}.venue-detail-top{gap:10px}.venue-detail-facts{gap:5px}.venue-detail-facts b{font-size:16px}}
+
+
+/* Venue review composer */
+.venue-review-form-wrap{margin-top:28px;padding:22px;border:1px solid #e7ecf4;border-radius:13px;background:linear-gradient(145deg,#fbfcff 0%,#fff 68%);box-shadow:0 4px 16px #1b2b4a08}
+.venue-review-form-wrap>h3{margin:0 0 6px!important;font:800 16px Manrope,sans-serif!important;color:#263650}
+.venue-review-form-wrap>p{margin:0 0 18px!important;font-size:12px;color:#8793a6;line-height:1.6}
+.venue-review-form{display:grid;gap:11px;min-width:0}
+.venue-review-stars{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 5px}
+.venue-review-stars button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #e6ebf3;border-radius:9px;background:#fff;color:#c8d0dc;transition:background .15s,border-color .15s,color .15s,transform .15s}
+.venue-review-stars button:hover{border-color:#f0c66d;background:#fff9e9;color:#e7a92e;transform:translateY(-2px)}
+.venue-review-stars button.is-selected{border-color:#f2d48c;background:#fff7e4;color:#e5a52c}
+.venue-review-stars button:focus-visible{outline:3px solid #3268e933;outline-offset:2px}
+.venue-review-rating-label{margin-left:7px;color:#78869c;font-size:11px;font-weight:800}
+.venue-review-form>label{font-size:11px;font-weight:800;color:#53617a;margin-top:4px}
+.venue-review-form textarea{display:block;width:100%;min-height:112px;max-height:260px;resize:vertical;padding:13px 14px;border:1px solid #dfe6f0;border-radius:9px;background:#fff;color:#293750;font:400 12px/1.6 'DM Sans',sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.venue-review-form textarea::placeholder{color:#a2adbd}
+.venue-review-form textarea:focus{border-color:#7da0ef;box-shadow:0 0 0 3px #3268e914}
+.venue-review-form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
+.venue-review-form-footer>small{font-size:10px;color:#98a3b3}
+.venue-review-form-footer button{min-height:40px;padding:0 17px;border:0;border-radius:8px;background:#3268e9;color:#fff;font-size:11px;font-weight:800;box-shadow:0 4px 10px #3268e926;transition:background .15s,transform .15s}
+.venue-review-form-footer button:hover:not(:disabled){background:#2458d0;transform:translateY(-1px)}
+.venue-review-form-footer button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.venue-review-form>.form-success,.venue-review-form>.form-error{margin:2px 0 0;padding:10px 12px;border-radius:8px;font-size:11px;line-height:1.5}
+.venue-review-form>.form-success{background:#eaf8f1;border:1px solid #cceedd;color:#23845c}
+.venue-review-form>.form-error{background:#fff3f1;border:1px solid #f3d7d2;color:#b94f45}
+@media(max-width:620px){.venue-review-form-wrap{padding:16px}.venue-review-stars{gap:4px}.venue-review-stars button{width:36px;height:36px}}
