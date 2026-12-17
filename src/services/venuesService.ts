@@ -88,3 +88,26 @@ export async function listVenueDiscovery(): Promise<VenueDiscoveryItem[]> {
     }
   })
 }
+
+export async function submitVenueReview(
+  playerId: string,
+  venueId: string,
+  rating: number,
+  comment: string,
+): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw new Error('Choose a rating from 1 to 5 stars.')
+  }
+
+  const { error } = await supabase.from('reviews').upsert(
+    {
+      player_id: playerId,
+      venue_id: venueId,
+      rating,
+      comment: comment.trim() || null,
+    },
+    { onConflict: 'player_id,venue_id' },
+  )
+  if (error) throw error
+}
