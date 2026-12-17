@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, MapPin, Search, Star, Phone, UserRound, Building2, CheckCircle2 } from 'lucide-react'
-import { listVenueDiscovery, type VenueDiscoveryItem } from '../../services/venuesService'
+import { listVenueDiscovery, submitVenueReview, type VenueDiscoveryItem } from '../../services/venuesService'
+import { useAuth } from '../../context/AuthContext'
 
 export default function VenuesPage() {
   const [venues, setVenues] = useState<VenueDiscoveryItem[]>([])
@@ -9,6 +10,12 @@ export default function VenuesPage() {
   const [selected, setSelected] = useState<VenueDiscoveryItem | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const { user } = useAuth()
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewComment, setReviewComment] = useState('')
+  const [reviewSubmitting, setReviewSubmitting] = useState(false)
+  const [reviewMessage, setReviewMessage] = useState('')
+  const [reviewError, setReviewError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -17,6 +24,30 @@ export default function VenuesPage() {
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
+
+  async function handleReviewSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!selected || !user) {
+      setReviewError('Please sign in as a player to submit a review.')
+      return
+    }
+    setReviewSubmitting(true)
+    setReviewMessage('')
+    setReviewError('')
+    try {
+      await submitVenueReview(user.id, selected.id, reviewRating, reviewComment)
+      setReviewMessage('Your review has been submitted.')
+      setReviewComment('')
+      const refreshed = await listVenueDiscovery()
+      setVenues(refreshed)
+      const updated = refreshed.find(v => v.id === selected.id)
+      if (updated) setSelected(updated)
+    } catch (e) {
+      setReviewError(e instanceof Error ? e.message : 'Unable to submit your review.')
+    } finally {
+      setReviewSubmitting(false)
+    }
+  }
 
   const cities = useMemo(() => [...new Set(venues.map(v => v.city).filter(Boolean))].sort(), [venues])
   const filtered = useMemo(() => venues.filter(v =>
@@ -28,7 +59,7 @@ export default function VenuesPage() {
   if (selected) return <main className="venue-detail-page">
     <div className="venue-detail-top"><button className="venue-back-button" onClick={() => setSelected(null)}><ArrowLeft size={17}/> Back to venues</button><span className="venue-detail-verified"><CheckCircle2 size={14}/> AthletiQ verified</span></div>
     <section className="venue-detail-hero"><div className="venue-detail-hero-art"><Building2 size={58}/><span>SPORTS FACILITY</span></div><div className="venue-detail-title"><div className="eyebrow">VENUE DETAILS</div><h1>{selected.venue_name}</h1><p><MapPin size={15}/>{selected.address}, {selected.city}{selected.postal_code ? ' · ' + selected.postal_code : ''}</p><div className="venue-rating-large"><Star size={18} fill="currentColor"/><b>{selected.average_rating === null ? 'New' : selected.average_rating.toFixed(1)}</b><span>{selected.review_count} {selected.review_count === 1 ? 'review' : 'reviews'}</span></div></div></section>
-    <div className="venue-detail-columns"><section className="content-card venue-detail-section"><h2>About this venue</h2><p>{selected.description || 'More information about this sports facility will be added soon.'}</p><div className="venue-detail-facts"><div><span>Courts</span><b>{selected.court_count}</b></div><div><span>Turfs</span><b>{selected.turf_count}</b></div><div><span>Sports</span><b>{selected.sports?.length ?? 0}</b></div></div><h3>Sports available</h3><div className="venue-chip-list">{(selected.sports ?? []).length ? selected.sports.map(s => <span key={s}>{s}</span>) : <small>Sports information not provided.</small>}</div><h3>Amenities</h3><div className="venue-chip-list">{(selected.amenities ?? []).length ? selected.amenities.map(a => <span key={a}>{a}</span>) : <small>Amenities information not provided.</small>}</div>{selected.view_details && <><h3>Venue and facility details</h3><p>{selected.view_details}</p></>}</section><aside className="content-card venue-owner-card"><div className="venue-owner-avatar"><UserRound size={23}/></div><div className="eyebrow">VENUE MANAGER</div><h2>{selected.owner_name}</h2><p>Verified venue contact</p>{selected.owner_phone ? <a className="venue-contact-button" href={`tel:${selected.owner_phone}`}><Phone size={15}/> Call {selected.owner_phone}</a> : <p className="muted-note">Contact number not available.</p>}<div className="venue-owner-rating"><Star size={15} fill="currentColor"/><b>{selected.average_rating === null ? 'Not rated yet' : selected.average_rating.toFixed(1) + ' / 5'}</b><span>{selected.review_count} reviews</span></div></aside></div>
+    <div className="venue-detail-columns"><section className="content-card venue-detail-section"><h2>About this venue</h2><p>{selected.description || 'More information about this sports facility will be added soon.'}</p><div className="venue-detail-facts"><div><span>Courts</span><b>{selected.court_count}</b></div><div><span>Turfs</span><b>{selected.turf_count}</b></div><div><span>Sports</span><b>{selected.sports?.length ?? 0}</b></div></div><h3>Sports available</h3><div className="venue-chip-list">{(selected.sports ?? []).length ? selected.sports.map(s => <span key={s}>{s}</span>) : <small>Sports information not provided.</small>}</div><h3>Amenities</h3><div className="venue-chip-list">{(selected.amenities ?? []).length ? selected.amenities.map(a => <span key={a}>{a}</span>) : <small>Amenities information not provided.</small>}</div><div className="venue-review-form-wrap"><h3>Rate this venue</h3><p>Share your experience to help other players.</p><form onSubmit={handleReviewSubmit} className="venue-review-form"><div className="venue-review-stars" role="radiogroup" aria-label="Your rating">{[1,2,3,4,5].map(star => <button key={star} type="button" role="radio" aria-checked={reviewRating === star} aria-label={`${star} star${star === 1 ? '' : 's'}`} className={star <= reviewRating ? 'is-selected' : ''} onClick={() => setReviewRating(star)}><Star size={23} fill="currentColor"/></button>)}</div><label htmlFor="venue-review-comment">Your review (optional)</label><textarea id="venue-review-comment" value={reviewComment} onChange={e => setReviewComment(e.target.value)} maxLength={1000} placeholder="How was the facility, staff and playing experience?"/><div className="venue-review-form-footer"><small>{reviewComment.length}/1000</small><button type="submit" disabled={reviewSubmitting || !user}>{reviewSubmitting ? 'Submitting…' : 'Submit review'}</button></div>{!user && <small>Please sign in to submit a review.</small>}{reviewMessage && <p className="form-success" role="status">{reviewMessage}</p>}{reviewError && <p className="form-error" role="alert">{reviewError}</p>}</form></div>{selected.view_details && <><h3>Venue and facility details</h3><p>{selected.view_details}</p></>}</section><aside className="content-card venue-owner-card"><div className="venue-owner-avatar"><UserRound size={23}/></div><div className="eyebrow">VENUE MANAGER</div><h2>{selected.owner_name}</h2><p>Verified venue contact</p>{selected.owner_phone ? <a className="venue-contact-button" href={`tel:${selected.owner_phone}`}><Phone size={15}/> Call {selected.owner_phone}</a> : <p className="muted-note">Contact number not available.</p>}<div className="venue-owner-rating"><Star size={15} fill="currentColor"/><b>{selected.average_rating === null ? 'Not rated yet' : selected.average_rating.toFixed(1) + ' / 5'}</b><span>{selected.review_count} reviews</span></div></aside></div>
   </main>
 
   return <>
