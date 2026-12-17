@@ -387,3 +387,23 @@
 .venue-review-form>.form-success{background:#eaf8f1;border:1px solid #cceedd;color:#23845c}
 .venue-review-form>.form-error{background:#fff3f1;border:1px solid #f3d7d2;color:#b94f45}
 @media(max-width:620px){.venue-review-form-wrap{padding:16px}.venue-review-stars{gap:4px}.venue-review-stars button{width:36px;height:36px}}
+
+
+/* Public venue reviews */
+.venue-public-reviews{margin-top:24px;padding-top:22px;border-top:1px solid #e9edf4}
+.venue-public-reviews-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.venue-public-reviews-heading h3{margin:0 0 5px;color:#293750;font-size:14px;font-weight:800}
+.venue-public-reviews-heading p{margin:0;color:#8b96a7;font-size:11px;line-height:1.5}
+.venue-public-reviews-heading>span{flex:none;padding:5px 9px;border-radius:20px;background:#f1f5fb;color:#718097;font-size:10px;font-weight:800}
+.venue-public-review-list{display:grid;gap:10px}
+.venue-public-review{padding:14px 15px;border:1px solid #e8edf4;border-radius:10px;background:#fff}
+.venue-public-review-top{display:flex;align-items:center;gap:10px}
+.venue-public-review-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:50%;background:#edf3ff;color:#3268e9;font-size:12px;font-weight:800}
+.venue-public-review-author{display:grid;gap:3px;min-width:0}
+.venue-public-review-author b{color:#34435b;font-size:11px;font-weight:800}
+.venue-public-review-author time{color:#9aa5b4;font-size:10px}
+.venue-public-review-rating{display:flex;align-items:center;gap:4px;margin-left:auto;color:#dda12c}
+.venue-public-review-rating b{color:#4b5870;font-size:11px}
+.venue-public-review>p{margin:11px 0 0 44px;color:#66748a;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.venue-public-review>p.venue-review-no-comment{color:#9aa5b4;font-style:italic}
+.venue-reviews-empty{padding:18px;border:1px dashed #dce4ef;border-radius:9px;color:#8b96a7;font-size:11px;text-align:center}
