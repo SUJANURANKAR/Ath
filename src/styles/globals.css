@@ -451,3 +451,31 @@
 .mongo-tabs button{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .norm-result-note{overflow-wrap:anywhere}
 @media(max-width:700px){.dbms-field{width:100%}.mongo-document-preview .norm-table-heading{align-items:flex-start;flex-direction:column}}
+
+/* Restore normalization learning path above live database explorer */
+.norm-intro-card{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:0 0 16px;border:1px solid #e1e8f4;border-radius:10px;background:#fff}
+.norm-intro-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:#edf3ff;color:#3268e9}
+.norm-intro-card strong{font-size:13px;color:#25354e}
+.norm-intro-card p{margin:5px 0 0;color:#8793a7;font-size:11px}
+.norm-stage-panel,.norm-detail-card,.norm-decomposition-card{margin-bottom:16px}
+.norm-stage-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+.norm-stage-button{padding:12px 6px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#64748b;font-size:11px;font-weight:800;cursor:pointer}
+.norm-stage-button.active{border-color:#3268e9;background:#edf3ff;color:#3268e9}
+.norm-stage-button.complete{background:#effaf4;color:#338267;border-color:#d5eee1}
+.norm-detail-card h2,.norm-section-heading h2{color:#263750}
+.norm-rule-box,.norm-issue-box{padding:13px 15px;margin-top:12px;border:1px solid #dfe8f7;border-radius:8px;background:#eff5ff}
+.norm-issue-box{background:#fff9eb;border-color:#f1e7ce}
+.norm-rule-box strong,.norm-issue-box strong,.norm-dependencies>strong{font-size:11px;color:#50617b}
+.norm-rule-box p,.norm-issue-box p{margin:6px 0 0;color:#718096;font-size:11px;line-height:1.6}
+.norm-dependencies{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.norm-dependencies code{padding:8px 10px;border:1px solid #e4e9f0;border-radius:7px;color:#4d5e78;font-size:10px}
+.norm-tables{display:grid;gap:12px}
+.norm-table-card{overflow:hidden;border:1px solid #e4e9f0;border-radius:8px;background:#fff}
+.norm-table-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;background:#f8fafc}
+.norm-table-heading strong{display:flex;align-items:center;gap:6px;font-size:11px;color:#465771}
+.norm-table-heading span{font-size:9px;color:#8793a7}
+.norm-table-scroll{overflow-x:auto}
+.norm-data-table{width:100%;border-collapse:collapse;white-space:nowrap}
+.norm-data-table th,.norm-data-table td{padding:9px 11px;border-bottom:1px solid #edf0f4;text-align:left;font-size:10px;color:#64748b}
+.norm-data-table th{color:#718096;background:#fbfcfe;font-weight:700}
+@media(max-width:700px){.norm-stage-track{grid-template-columns:repeat(4,minmax(0,1fr))}.norm-intro-card{align-items:flex-start}}
