@@ -479,3 +479,11 @@
 .norm-data-table th,.norm-data-table td{padding:9px 11px;border-bottom:1px solid #edf0f4;text-align:left;font-size:10px;color:#64748b}
 .norm-data-table th{color:#718096;background:#fbfcfe;font-weight:700}
 @media(max-width:700px){.norm-stage-track{grid-template-columns:repeat(4,minmax(0,1fr))}.norm-intro-card{align-items:flex-start}}
+
+.actual-nf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.actual-nf-card{padding:15px;border:1px solid #e4eaf2;border-radius:9px;background:#fff}
+.actual-nf-card h3{margin:8px 0 12px;color:#263750;font-size:14px}
+.actual-nf-card p{font-size:11px;line-height:1.7;color:#6d7b90;margin:7px 0}
+.actual-nf-card code{padding:2px 4px;border-radius:4px;background:#f2f5fa;color:#3f587d;font-size:10px}
+.actual-nf-verdict{display:inline-block;margin-top:10px;padding:6px 8px;border-radius:6px;background:#edf7f2;color:#3d8066;font-size:10px;font-weight:700}
+@media(max-width:850px){.actual-nf-grid{grid-template-columns:1fr}}
