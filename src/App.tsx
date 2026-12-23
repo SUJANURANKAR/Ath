@@ -17,6 +17,7 @@ import CommunityPage from './pages/community/CommunityPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
 import PortalHomePage from './pages/PortalHomePage'
+import NormalizationLabPage from './pages/dbms/NormalizationLabPage'
 
 function AppRoutes() {
   return (
@@ -41,6 +42,7 @@ function AppRoutes() {
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/dbms-lab" element={<NormalizationLabPage />} />
           </Route>
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['admin']} />}>
