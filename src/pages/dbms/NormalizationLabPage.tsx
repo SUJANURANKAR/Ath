@@ -16,7 +16,7 @@ const forms = [
 const initialDocument = JSON.stringify({ playerId: 'P101', name: 'Asha', sports: ['Cricket', 'Football'], availability: { day: 'Saturday', from: '09:00' }, skillLevel: 'Intermediate' }, null, 2)
 
 function TablePreview({ table }: { table: typeof forms[number]['tables'][number] }) {
-  return <div className="norm-table-card"><div className="norm-table-heading"><strong><Table2 size={14} /> {table.name}</strong><span>{table.key}</span></div><div className="norm-table-scroll"><table className="norm-data-table"><thead><tr>{table.cols.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{table.rows.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j}>{v}</td>)}</tr>)}</tbody></table></div></div>
+  return <div className="norm-table-card"><div className="norm-table-heading"><strong><Table2 size={14} /> {table.name}</strong><span>{table.key}</span></div><div className="norm-table-scroll"><table className="norm-data-table"><thead><tr>{table.cols.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{table.rows.length ? table.rows.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j}>{v}</td>)}</tr>) : <tr><td colSpan={table.cols.length}>Live schema columns shown. Select this table in the Live AthletiQ table explorer below to load its actual records.</td></tr>}</tbody></table></div></div>
 }
 
 export default function NormalizationLabPage() {
