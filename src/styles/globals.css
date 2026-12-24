@@ -571,3 +571,13 @@
 .norm-live-schema>.norm-table-scroll{max-height:420px;overflow:auto}
 .norm-decomposition-card>.norm-section-heading p{margin:5px 0 0;color:#75849a;font-size:11px}
 @media(max-width:700px){.norm-inline-table-search .norm-table-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.norm-inline-table-search .norm-table-picker-grid button{font-size:10px!important}.norm-live-schema>.norm-table-heading{align-items:flex-start;flex-direction:column}}
+
+/* Keep wide live database tables contained inside the Resulting table structure card */
+.norm-decomposition-card{min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+.norm-live-stage-table{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-top:14px!important;overflow:hidden!important;border:1px solid #e4eaf2!important;border-radius:10px!important;background:#fff!important;box-sizing:border-box!important}
+.norm-live-stage-table>.norm-table-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-width:0!important;padding:12px 14px!important;box-sizing:border-box!important;background:#f8fafd!important}
+.norm-live-stage-table>.norm-table-scroll{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:440px!important;overflow-x:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important}
+.norm-live-stage-table>.norm-table-scroll>.norm-data-table{width:max-content!important;min-width:100%!important;max-width:none!important;table-layout:auto!important;border-collapse:separate!important;border-spacing:0!important}
+.norm-live-stage-table>.norm-table-scroll>.norm-data-table th,.norm-live-stage-table>.norm-table-scroll>.norm-data-table td{white-space:nowrap!important;max-width:320px!important;padding:11px 13px!important}
+.norm-live-stage-table>.norm-table-scroll>.norm-data-table td{overflow:hidden!important;text-overflow:ellipsis!important}
+@media(max-width:700px){.norm-live-stage-table>.norm-table-heading{align-items:flex-start!important;flex-direction:column!important}.norm-live-stage-table>.norm-table-scroll>.norm-data-table th,.norm-live-stage-table>.norm-table-scroll>.norm-data-table td{padding:9px 10px!important}}
