@@ -507,3 +507,47 @@
 .venue-discovery-card .venue-card-content h2{display:block!important;visibility:visible!important;overflow-wrap:anywhere}
 .venue-discovery-card .venue-card-rating{display:flex!important;visibility:visible!important}
 @media(max-width:700px){.venue-discovery-card .venue-card-art{flex-basis:132px!important;height:132px!important;min-height:132px!important;max-height:132px!important}}
+
+/* Team tournament invitation dashboard */
+.invitation-dashboard{margin:22px 0 28px;padding:24px;border:1px solid #e5eaf2;border-radius:16px;background:linear-gradient(145deg,#fff,#f9fbff);box-shadow:0 8px 28px #1d31500a}
+.invitation-dashboard-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:19px}
+.invitation-dashboard-heading .eyebrow{margin-bottom:7px}
+.invitation-dashboard-heading h2{margin:0;color:#1d2c45;font:800 21px Manrope,sans-serif;letter-spacing:-.4px}
+.invitation-dashboard-heading p{margin:6px 0 0;color:#8390a4;font-size:12px;line-height:1.5}
+.invitation-total{padding:7px 11px;border:1px solid #dce7ff;border-radius:999px;background:#eff4ff;color:#3769d7;font-size:11px;font-weight:800;white-space:nowrap}
+.invitation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.invitation-card{min-width:0;overflow:hidden;border:1px solid #e7ecf4;border-radius:13px;background:#fff;box-shadow:0 3px 12px #1d315008;transition:transform .18s ease,box-shadow .18s ease}
+.invitation-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #1d315012}
+.invitation-card-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.invitation-sport-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf3ff;color:#3d70e5}
+.invitation-status{padding:6px 9px;border-radius:999px;background:#f1f4f8;color:#6c788b;font-size:9px;font-weight:800;text-transform:capitalize}
+.invitation-status--pending{background:#fff5e5;color:#a86a13}.invitation-status--confirmed{background:#eaf8f1;color:#24845c}.invitation-status--rejected{background:#fff0ef;color:#bd514a}
+.invitation-card-body{padding:13px 16px 16px}
+.invitation-kicker{color:#8294b5;font-size:9px;font-weight:800;letter-spacing:1.15px}
+.invitation-card-body h3{margin:6px 0 3px;color:#23334d;font:800 16px Manrope,sans-serif;line-height:1.35}
+.invitation-team-name{margin:0 0 17px;color:#78869b;font-size:12px}
+.invitation-progress-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:#52627b;font-size:10px}
+.invitation-progress-heading b{color:#34445e;font-size:11px}
+.invitation-progress-track{height:7px;overflow:hidden;border-radius:99px;background:#edf1f7}
+.invitation-progress-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3268e9,#6d91f4);transition:width .25s ease}
+.invitation-stats{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 12px;color:#8390a2;font-size:10px}
+.invitation-stats>span{display:inline-flex;align-items:center;gap:5px}
+.invitation-dot{width:7px;height:7px;border-radius:50%;background:#a9b4c5}
+.invitation-dot--yes{background:#2da477}.invitation-dot--pending{background:#e5a23a}.invitation-dot--no{background:#d96a65}
+.invitation-hint,.invitation-your-response{margin:0 0 12px;color:#7b899e;font-size:10px;line-height:1.5}
+.invitation-member-list{padding:11px 11px 5px;border:1px solid #edf0f5;border-radius:10px;background:#fbfcfe}
+.invitation-member-heading{display:flex;justify-content:space-between;margin-bottom:8px;color:#8290a4;font-size:9px;font-weight:800;letter-spacing:.7px}
+.invitation-member-heading span{font-weight:600;letter-spacing:0}
+.invitation-member{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #f0f2f6}
+.invitation-member-avatar{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:#eaf0ff;color:#416bd0;font-size:10px;font-weight:800}
+.invitation-member-name{display:flex;align-items:center;gap:6px;min-width:0;flex:1;color:#43516a;font-size:11px;font-weight:700}
+.invitation-member-name small{padding:2px 5px;border-radius:4px;background:#edf3ff;color:#4774d8;font-size:8px;font-weight:800}
+.invitation-member-state{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;white-space:nowrap}
+.invitation-member-state.is-agreed{color:#25845d}.invitation-member-state.is-declined{color:#bd5c55}.invitation-member-state.is-pending{color:#b47a26}
+.invitation-actions{display:flex;gap:8px;margin-top:13px}
+.invitation-accept,.invitation-decline{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;padding:0 13px;font-size:10px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s}
+.invitation-accept{flex:1;border:1px solid #2f68e8;background:#3268e9;color:#fff}.invitation-accept:hover{background:#2458cf}
+.invitation-decline{border:1px solid #f0d9d7;background:#fff;color:#b6534e}.invitation-decline:hover{background:#fff5f4}
+.invitation-accept:disabled,.invitation-decline:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:900px){.invitation-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.invitation-dashboard{padding:15px;margin:16px 0}.invitation-dashboard-heading{align-items:flex-start}.invitation-dashboard-heading h2{font-size:18px}.invitation-card-body{padding:12px}.invitation-actions{flex-wrap:wrap}}
