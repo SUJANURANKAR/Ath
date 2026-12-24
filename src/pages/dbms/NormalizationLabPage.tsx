@@ -32,6 +32,9 @@ export default function NormalizationLabPage() {
   const [json, setJson] = useState(initialDocument)
   const [editing, setEditing] = useState<string | null>(null)
   const [message, setMessage] = useState('')
+  const [tableSearch, setTableSearch] = useState('')
+  const matchingTables = tables.filter(name => name.toLowerCase().includes(tableSearch.trim().toLowerCase()))
+  const visibleRows = rows.filter(row => !tableSearch.trim() || Object.values(row).some(value => (typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value ?? '')).toLowerCase().includes(tableSearch.trim().toLowerCase())))
 
   const loadTable = useCallback(async () => {
     if (!supabase) return
@@ -85,12 +88,14 @@ export default function NormalizationLabPage() {
     <section className="content-card norm-detail-card"><span className="eyebrow">NORMAL FORM {stage.id}</span><h2>{stage.title}</h2><div className="norm-rule-box"><strong>Rule</strong><p>{stage.rule}</p></div><div className="norm-issue-box"><strong>Problem being solved</strong><p>{stage.issue}</p></div><div className="norm-dependencies"><strong>Functional / multivalued dependencies and assumptions</strong>{stage.deps.map(d=><code key={d}>{d}</code>)}</div></section>
     <section className="content-card norm-decomposition-card"><div className="norm-section-heading"><div><span className="eyebrow">RELATION SCHEMAS</span><h2>Resulting table structure</h2></div><span>{stage.tables.length} tables</span></div><div className="norm-tables">{stage.tables.map(t=><TablePreview key={t.name} table={t}/>)}</div><p className="norm-result-note">These are normalization teaching examples, separate from live AthletiQ production data.</p></section>
     <section className="content-card">
-      <div className="norm-section-heading"><div><span className="eyebrow">NORMALIZATION / RELATIONAL DATABASE</span><h2>Live AthletiQ table explorer</h2><p>Read actual rows from the selected production table. This explorer is read-only to protect application data.</p></div><button className="button-secondary" onClick={() => void loadTable()}><RefreshCw size={14}/> Refresh</button></div>
-      <label className="dbms-field">Select actual table<select value={table} onChange={e => setTable(e.target.value)}>{tables.map(t => <option key={t}>{t}</option>)}</select></label>
+      <div className="norm-section-heading"><div><span className="eyebrow">NORMALIZATION / RELATIONAL DATABASE</span><h2>Live AthletiQ table explorer</h2><p>Search all 20 application tables and inspect real production records. Read-only access protects your application data.</p></div><button className="button-secondary" onClick={() => void loadTable()}><RefreshCw size={14}/> Refresh</button></div>
+      <label className="dbms-field">Search tables or records<div className="norm-live-search"><Search size={17}/><input value={tableSearch} onChange={e => setTableSearch(e.target.value)} placeholder="Search table names or values in the selected table…"/></div></label>
+      <div className="norm-table-picker"><div className="norm-table-picker-heading"><strong>All 20 AthletiQ tables</strong><span>{matchingTables.length} matching tables</span></div><div className="norm-table-picker-grid">{matchingTables.map(name=><button type="button" key={name} className={table===name?'active':''} onClick={()=>{setTable(name);setTableSearch('')}}><Table2 size={13}/>{name}</button>)}</div>{matchingTables.length===0&&<p className="mongo-explanation">No table names match. Clear the search to browse all 20 tables, or search values in the currently selected table.</p>}</div>
+      <label className="dbms-field">Selected table<select value={table} onChange={e => setTable(e.target.value)}>{tables.map(t => <option key={t}>{t}</option>)}</select></label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      {loading ? <p>Loading live rows…</p> : <><p className="mongo-explanation">{rows.length} row(s) shown (maximum 30). Columns: {columns.join(', ') || 'No rows visible under current access policies.'}</p>
-      <div className="norm-table-scroll"><table className="norm-data-table"><thead><tr>{columns.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={String(r.id ?? i)}>{columns.map(c=><td key={c}>{typeof r[c] === 'object' && r[c] !== null ? JSON.stringify(r[c]) : String(r[c] ?? '—')}</td>)}</tr>)}</tbody></table></div></>}
-      <div className="norm-result-note">Normalization walkthroughs explain decomposition; this section displays real AthletiQ data. No production table is modified here.</div>
+      {loading ? <p>Loading live rows…</p> : <><p className="mongo-explanation">Showing {visibleRows.length} of {rows.length} loaded row(s) (maximum 30). Columns: {columns.join(', ') || 'No rows visible under current access policies.'}</p>
+      <div className="norm-table-scroll"><table className="norm-data-table"><thead><tr>{columns.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{visibleRows.map((r,i)=><tr key={String(r.id ?? i)}>{columns.map(c=><td key={c}>{typeof r[c] === 'object' && r[c] !== null ? JSON.stringify(r[c]) : String(r[c] ?? '—')}</td>)}</tr>)}</tbody></table>{visibleRows.length===0&&<p className="mongo-explanation">No loaded records match this search.</p>}</div></>}
+      <div className="norm-result-note">All 20 application tables are available above. The explorer displays real AthletiQ data and does not modify production records.</div>
     </section>
     <section className="content-card">
       <div className="norm-section-heading"><div><span className="eyebrow">NOSQL-STYLE DOCUMENT STORE / POSTGRESQL JSONB</span><h2><Database size={18}/> Document CRUD playground</h2><p>Documents are saved in a dedicated JSONB table in your AthletiQ Supabase database, scoped to your signed-in account.</p></div></div>
