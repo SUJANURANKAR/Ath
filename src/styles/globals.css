@@ -496,3 +496,14 @@
 .venue-detail-hero-art{position:relative;overflow:hidden}
 .venue-detail-hero-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .venue-detail-hero-art:has(>img)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#10203a70,#10203a10)}
+
+
+/* Venue discovery: keep photos inside a fixed media area and details below. */
+.venue-discovery-grid{align-items:stretch;grid-auto-rows:auto}
+.venue-discovery-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;min-height:0!important;height:auto!important}
+.venue-discovery-card .venue-card-art{position:relative!important;display:flex!important;flex:0 0 150px!important;width:100%!important;height:150px!important;min-height:150px!important;max-height:150px!important;overflow:hidden!important}
+.venue-discovery-card .venue-card-art>img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important}
+.venue-discovery-card .venue-card-content{position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;height:auto!important;overflow:visible!important;background:#fff!important}
+.venue-discovery-card .venue-card-content h2{display:block!important;visibility:visible!important;overflow-wrap:anywhere}
+.venue-discovery-card .venue-card-rating{display:flex!important;visibility:visible!important}
+@media(max-width:700px){.venue-discovery-card .venue-card-art{flex-basis:132px!important;height:132px!important;min-height:132px!important;max-height:132px!important}}
