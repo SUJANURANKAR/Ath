@@ -551,3 +551,23 @@
 .invitation-accept:disabled,.invitation-decline:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:900px){.invitation-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.invitation-dashboard{padding:15px;margin:16px 0}.invitation-dashboard-heading{align-items:flex-start}.invitation-dashboard-heading h2{font-size:18px}.invitation-card-body{padding:12px}.invitation-actions{flex-wrap:wrap}}
+
+/* DBMS Lab: table search and picker — polished responsive layout */
+.norm-inline-table-search{display:block;width:100%;margin-top:18px;padding-top:18px;border-top:1px solid #e9edf4}
+.norm-inline-table-search>label{display:block;margin:0 0 8px;color:#65758e;font-size:10px;font-weight:800;letter-spacing:1.1px}
+.norm-inline-table-search .norm-live-search{display:flex!important;align-items:center!important;gap:10px!important;width:100%;min-height:46px;padding:0 14px!important;border:1px solid #dce4ef!important;border-radius:10px!important;background:#fff!important;color:#8290a4!important;box-sizing:border-box}
+.norm-inline-table-search .norm-live-search svg{flex:0 0 auto}
+.norm-inline-table-search .norm-live-search input{display:block!important;flex:1!important;min-width:0!important;width:100%!important;height:44px!important;padding:0!important;border:0!important;outline:0!important;background:transparent!important;color:#26364e!important;font-size:13px!important;box-shadow:none!important}
+.norm-inline-table-search .norm-live-search:focus-within{border-color:#4b7ee9!important;box-shadow:0 0 0 3px #4b7ee914!important}
+.norm-inline-table-search .norm-table-picker-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))!important;gap:8px!important;width:100%;margin-top:13px!important}
+.norm-inline-table-search .norm-table-picker-grid button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:39px!important;padding:8px 10px!important;border:1px solid #e3e9f1!important;border-radius:8px!important;background:#fff!important;color:#53647d!important;font-size:11px!important;font-weight:650!important;line-height:1.25!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;cursor:pointer!important;transition:border-color .15s,background .15s,color .15s}
+.norm-inline-table-search .norm-table-picker-grid button svg{flex:0 0 auto!important;color:#8294b0}
+.norm-inline-table-search .norm-table-picker-grid button:hover{border-color:#9db8f5!important;background:#f7f9ff!important;color:#315fc2!important}
+.norm-inline-table-search .norm-table-picker-grid button.active{border-color:#4b7ee9!important;background:#edf3ff!important;color:#285fcf!important;box-shadow:inset 0 0 0 1px #4b7ee922!important}
+.norm-inline-table-search .norm-table-picker-grid button.active svg{color:#356bd8!important}
+.norm-table-search-hint{display:block;margin-top:10px!important;color:#8794a7!important;font-size:10px!important;line-height:1.5}
+.norm-live-schema{margin-top:16px;overflow:hidden;border:1px solid #e5eaf1;border-radius:10px;background:#fff}
+.norm-live-schema>.norm-table-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#f8fafd}
+.norm-live-schema>.norm-table-scroll{max-height:420px;overflow:auto}
+.norm-decomposition-card>.norm-section-heading p{margin:5px 0 0;color:#75849a;font-size:11px}
+@media(max-width:700px){.norm-inline-table-search .norm-table-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.norm-inline-table-search .norm-table-picker-grid button{font-size:10px!important}.norm-live-schema>.norm-table-heading{align-items:flex-start;flex-direction:column}}
