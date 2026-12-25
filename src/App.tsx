@@ -32,7 +32,6 @@ function AppRoutes() {
         <Route path="/admin/login" element={<RoleLoginPage />} />
         <Route path="/venue/login" element={<RoleLoginPage />} />
         <Route path="/player/login" element={<RoleLoginPage />} />
-        <Route path="/coach/login" element={<RoleLoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
@@ -50,6 +49,9 @@ function AppRoutes() {
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/dbms-lab" element={<NormalizationLabPage />} />
+            <Route path="/coaches" element={<CoachesPage />} />
+            <Route path="/my-coaching" element={<CoachingRequestsPage />} />
+            <Route path="/coach/apply" element={<CoachProfilePage applyMode />} />
           </Route>
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['admin']} />}>
@@ -60,10 +62,6 @@ function AppRoutes() {
             <Route index element={<CoachProfilePage />} />
             <Route path="requests" element={<CoachingRequestsPage asCoach />} />
           </Route>
-        </Route>
-        <Route element={<RoleProtectedRoute allowedRoles={['player']} />}>
-          <Route path="/coaches" element={<CoachesPage />} />
-          <Route path="/my-coaching" element={<CoachingRequestsPage />} />
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['venue_manager']} />}>
           <Route path="/venue" element={<PortalHomePage portal="venue" />} />
