@@ -32,7 +32,7 @@ export default function RoleProtectedRoute({ allowedRoles }: { allowedRoles: App
   if (authLoading || roleLoading) return <div className="app-loading" role="status">Verifying account permissions…</div>
   if (!user) return <Navigate to="/player/login" replace state={{ from: location }} />
   if (!role || !allowedRoles.includes(role)) {
-    const login = role === 'admin' ? '/admin/login' : role === 'venue_manager' ? '/venue/login' : role === 'coach' ? '/coach/login' : '/player/login'
+    const login = role === 'admin' ? '/admin/login' : role === 'venue_manager' ? '/venue/login' : role === 'coach' ? '/player/login' : '/player/login'
     return <Navigate to={login} replace state={{ from: location }} />
   }
   return <Outlet />
