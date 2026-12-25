@@ -168,3 +168,50 @@ grant select, update on public.athletiq_revenue_settings to authenticated;
 revoke insert, update, delete on public.athletiq_memberships from anon, authenticated;
 revoke insert, update, delete on public.athletiq_financial_transactions from anon, authenticated;
 revoke insert, update, delete on public.athletiq_organizer_payouts from anon, authenticated;
+
+
+-- Hybrid tournament collection model:
+-- organizers choose whether AthletiQ or the organizer collects each tournament's
+-- registration fees. The choice and fee are stored on the tournament; trusted
+-- payment processing snapshots the mode/rate into each ledger entry.
+alter table public.tournaments
+  add column if not exists registration_fee numeric(12,2) not null default 0
+    check (registration_fee >= 0),
+  add column if not exists payment_collection_mode text not null default 'athletiq'
+    check (payment_collection_mode in ('athletiq','direct'));
+
+alter table public.athletiq_financial_transactions
+  add column if not exists collection_mode text
+    check (collection_mode in ('athletiq','direct')),
+  add column if not exists payment_channel text
+    check (payment_channel in ('gateway','upi','cash','bank_transfer','other'));
+
+-- When the organizer collects directly, AthletiQ does not treat the player's
+-- payment as platform revenue. A separate obligation tracks the platform
+-- commission that the organizer owes, created only after payment verification.
+create table if not exists public.athletiq_commission_obligations (
+  id uuid primary key default gen_random_uuid(),
+  organizer_id uuid not null references public.profiles(id) on delete restrict,
+  tournament_id uuid not null references public.tournaments(id) on delete restrict,
+  registration_id uuid not null unique references public.tournament_registrations(id) on delete restrict,
+  registration_gross_amount numeric(12,2) not null check (registration_gross_amount >= 0),
+  commission_rate numeric(5,2) not null check (commission_rate between 0 and 100),
+  commission_amount numeric(12,2) not null check (commission_amount >= 0),
+  status text not null default 'due' check (status in ('due','settled','waived')),
+  due_at timestamptz,
+  settled_at timestamptz,
+  settlement_reference text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists athletiq_commission_obligations_organizer_status_idx
+  on public.athletiq_commission_obligations(organizer_id,status);
+
+alter table public.athletiq_commission_obligations enable row level security;
+drop policy if exists "Organizers and admins read commission obligations" on public.athletiq_commission_obligations;
+create policy "Organizers and admins read commission obligations"
+on public.athletiq_commission_obligations for select to authenticated
+using (organizer_id = (select auth.uid()) or (select public.is_athletiq_admin()));
+
+grant select on public.athletiq_commission_obligations to authenticated;
+revoke insert, update, delete on public.athletiq_commission_obligations from anon, authenticated;
