@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabase'
 import type { Profile, Venue } from '../../types/database'
 
-type ManagedRole = 'player' | 'venue_manager'
+type ManagedRole = 'player' | 'venue_manager' | 'coach'
 type ReviewStatus = 'approved' | 'rejected'
 const venueStatusLabel: Record<Venue['status'], string> = {
   draft: 'Draft',
@@ -107,6 +107,7 @@ export default function AdminDashboard() {
         <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Players</small><strong>{players}</strong></article>
         <article className="stat-card"><span className="stat-icon"><Building2 size={18}/></span><small>Verified venue managers</small><strong>{venueManagers}</strong></article>
         <article className="stat-card"><span className="stat-icon"><Users size={18}/></span><small>Pending manager approvals</small><strong>{pendingManagerRequests}</strong></article>
+        <article className="stat-card"><span className="stat-icon"><ShieldCheck size={18}/></span><small>Pending coach approvals</small><strong>{pendingCoachRequests}</strong></article>
         <article className="stat-card"><span className="stat-icon"><ShieldCheck size={18}/></span><small>Your access</small><strong>Admin</strong></article>
       </div>
 
@@ -185,12 +186,12 @@ export default function AdminDashboard() {
                   <tr key={profile.id}>
                     <td>{profile.full_name}</td>
                     <td>{profile.email}</td>
-                    <td>{profile.requested_role === 'venue_manager' ? <span className="status-tag">Venue request</span> : profile.requested_role === 'admin' ? <span className="status-tag">Admin request</span> : <span className="muted-note">Player</span>}</td>
+                    <td>{profile.requested_role === 'venue_manager' ? <span className="status-tag">Venue request</span> : profile.requested_role === 'admin' ? <span className="status-tag">Admin request</span> : profile.requested_role === 'coach' ? <span className="status-tag">Coach application</span> : <span className="muted-note">Player</span>}</td>
                     <td><span className="status-tag">{profile.role.replace('_', ' ')}</span></td>
                     <td>
-                      {profile.role === 'admin' ? <span className="muted-note">Administrator</span> : profile.requested_role === 'venue_manager' && profile.role !== 'venue_manager' ? <button className="button-primary" disabled={busyId === profile.id} onClick={() => void changeRole(profile, 'venue_manager')}>Verify manager</button> : (
+                      {profile.role === 'admin' ? <span className="muted-note">Administrator</span> : profile.requested_role === 'venue_manager' && profile.role !== 'venue_manager' ? <button className="button-primary" disabled={busyId === profile.id} onClick={() => void changeRole(profile, 'venue_manager')}>Verify manager</button> : profile.requested_role === 'coach' && profile.role !== 'coach' ? <button className="button-primary" disabled={busyId === profile.id} onClick={() => void changeRole(profile, 'coach')}>Approve coach</button> : (
                         <select aria-label={`Role for ${profile.full_name}`} value={profile.role} disabled={busyId === profile.id || profile.id === user?.id} onChange={event => void changeRole(profile, event.target.value as ManagedRole)}>
-                          <option value="player">Player</option><option value="venue_manager">Venue manager</option>
+                          <option value="player">Player</option><option value="venue_manager">Venue manager</option><option value="coach">Coach</option>
                         </select>
                       )}
                     </td>
