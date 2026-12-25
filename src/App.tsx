@@ -19,6 +19,10 @@ import ProfilePage from './pages/profile/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
 import PortalHomePage from './pages/PortalHomePage'
 import NormalizationLabPage from './pages/dbms/NormalizationLabPage'
+import CoachesPage from './pages/coaches/CoachesPage'
+import CoachProfilePage from './pages/coaches/CoachProfilePage'
+import CoachingRequestsPage from './pages/coaches/CoachingRequestsPage'
+import CoachLayout from './layouts/CoachLayout'
 
 function AppRoutes() {
   return (
@@ -28,6 +32,7 @@ function AppRoutes() {
         <Route path="/admin/login" element={<RoleLoginPage />} />
         <Route path="/venue/login" element={<RoleLoginPage />} />
         <Route path="/player/login" element={<RoleLoginPage />} />
+        <Route path="/coach/login" element={<RoleLoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
@@ -49,6 +54,16 @@ function AppRoutes() {
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['admin']} />}>
           <Route path="/admin" element={<PortalHomePage portal="admin" />} />
+        </Route>
+        <Route element={<RoleProtectedRoute allowedRoles={['coach']} />}>
+          <Route path="/coach" element={<CoachLayout />}>
+            <Route index element={<CoachProfilePage />} />
+            <Route path="requests" element={<CoachingRequestsPage asCoach />} />
+          </Route>
+        </Route>
+        <Route element={<RoleProtectedRoute allowedRoles={['player']} />}>
+          <Route path="/coaches" element={<CoachesPage />} />
+          <Route path="/my-coaching" element={<CoachingRequestsPage />} />
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['venue_manager']} />}>
           <Route path="/venue" element={<PortalHomePage portal="venue" />} />
