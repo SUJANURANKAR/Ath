@@ -49,7 +49,7 @@ export default function RoleLoginPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
 
-  if (user) return <Navigate to={config.home} replace />
+  if (user) return <Navigate to={role === 'player' ? '/coach' : config.home} replace />
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
