@@ -3,6 +3,7 @@ import { ShieldCheck, Users, Building2, RefreshCw, Check, X, Trophy, CalendarDay
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabase'
 import type { Profile, Venue } from '../../types/database'
+import BusinessRevenueDashboard from './BusinessRevenueDashboard'
 
 type ManagedRole = 'player' | 'venue_manager'
 type ReviewStatus = 'approved' | 'rejected'
@@ -112,6 +113,8 @@ export default function AdminDashboard() {
 
       {message && <p className="form-success" role="status">{message}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
+
+      <BusinessRevenueDashboard />
 
       <section className="competition-section">
         <div className="competition-heading">
