@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   Activity,
+  GraduationCap,
   Bell,
   CalendarDays,
   CalendarPlus,
@@ -22,6 +23,7 @@ import { useAuth } from '../context/AuthContext'
 const navigation = [
   { to: '/', label: 'Dashboard', icon: Home, end: true },
   { to: '/teams', label: 'Teams', icon: Users },
+  { to: '/academies', label: 'Academies', icon: GraduationCap },
   { to: '/tournaments', label: 'Tournaments', icon: Trophy },
   { to: '/matches', label: 'Matches', icon: CalendarDays },
   { to: '/venues', label: 'Venues', icon: MapPin },
