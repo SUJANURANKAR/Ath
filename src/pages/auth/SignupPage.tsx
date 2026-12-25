@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Building2, ShieldCheck, Users } from 'lucide-react'
+import { Award, Building2, ShieldCheck, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 
-type AccountChoice = 'player' | 'venue_manager' | 'admin'
+type AccountChoice = 'player' | 'venue_manager' | 'admin' | 'coach'
 
 export default function SignupPage() {
   const [accountChoice, setAccountChoice] = useState<AccountChoice>('player')
@@ -38,6 +38,7 @@ export default function SignupPage() {
         player: 'Player account created. Check your email if confirmation is enabled.',
         venue_manager: 'Account created. Your venue manager request is awaiting administrator approval. Your actual account role remains player until approved.',
         admin: 'Account created. Your administrator access request is awaiting review by an existing trusted administrator. Your actual account role remains player until approved.',
+        coach: 'Player account created. Your coach application is recorded and requires administrator approval. Use the same Player login.',
       }
       setMessage(successMessages[accountChoice])
     }
@@ -61,6 +62,10 @@ export default function SignupPage() {
               aria-pressed={accountChoice === 'venue_manager'} onClick={() => setAccountChoice('venue_manager')}>
               <Building2 size={20} />
               <span><b>Venue</b><small>List and manage your sports facilities.</small></span>
+            </button>
+            <button type="button" className={accountChoice === 'coach' ? 'account-choice selected' : 'account-choice'} aria-pressed={accountChoice === 'coach'} onClick={() => setAccountChoice('coach')}>
+              <Award size={20} />
+              <span><b>Coach</b><small>Apply to offer sports coaching through AthletiQ.</small></span>
             </button>
             <button type="button" className={accountChoice === 'admin' ? 'account-choice selected' : 'account-choice'}
               aria-pressed={accountChoice === 'admin'} onClick={() => setAccountChoice('admin')}>
