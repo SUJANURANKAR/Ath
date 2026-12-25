@@ -75,13 +75,13 @@ export default function SignupPage() {
           </div>
           {accountChoice !== 'player' && <p className="account-choice-note">{accountChoice === 'venue_manager'
             ? 'Venue manager access requires administrator approval. Choosing Venue submits a request; it does not grant elevated permissions.'
-            : 'Admin access is restricted. This submits an access request only; an existing trusted administrator must approve and assign the admin role.'}</p>}
+            : accountChoice === 'coach' ? 'Coach applications are reviewed by an administrator. Approval activates the Coach workspace on your existing Player login.' : 'Admin access is restricted. This submits an access request only; an existing trusted administrator must approve and assign the admin role.'}</p>}
         </fieldset>
         <label>Full name<input value={name} onChange={event => setName(event.target.value)} required placeholder="Your name" autoComplete="name" /></label>
         <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="you@example.com" autoComplete="email" /></label>
         <label>Password<input type="password" value={password} onChange={event => setPassword(event.target.value)} required minLength={6} placeholder="At least 6 characters" autoComplete="new-password" /></label>
         {message && <p className={isError ? 'form-error' : 'form-success'} role={isError ? 'alert' : 'status'}>{message}</p>}
-        <button className="button-primary" type="submit" disabled={busy}>{busy ? 'Creating account…' : accountChoice === 'player' ? 'Create player account' : accountChoice === 'venue_manager' ? 'Request venue account' : 'Request admin access'}</button>
+        <button className="button-primary" type="submit" disabled={busy}>{busy ? 'Creating account…' : accountChoice === 'player' ? 'Create player account' : accountChoice === 'venue_manager' ? 'Request venue account' : accountChoice === 'coach' ? 'Apply as coach' : 'Request admin access'}</button>
       </form>
       <p className="auth-switch">Already registered? <Link to="/player/login">Log in</Link></p>
     </div>
