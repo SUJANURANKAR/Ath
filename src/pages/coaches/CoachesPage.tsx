@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, MapPin, Search, UserRound, Award, Clock } from 'lucide-react'
+import { MapPin, Search, UserRound, Award } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { createCoachingRequest, listCoaches, type Coach } from '../../services/coachesService'
 
