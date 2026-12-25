@@ -58,7 +58,7 @@ export default function AdminDashboard() {
       .eq('id', profile.id)
     if (updateError) setError(updateError.message)
     else {
-      setMessage(`${profile.full_name} is now ${role === 'venue_manager' ? 'a venue manager' : 'a player'}.`)
+      setMessage(`${profile.full_name} is now ${role === 'venue_manager' ? 'a venue manager' : role === 'coach' ? 'a coach' : 'a player'}.`)
       await loadDashboard()
     }
     setBusyId(null)
@@ -87,6 +87,7 @@ export default function AdminDashboard() {
   const venueManagers = profiles.filter(profile => profile.role === 'venue_manager').length
   const players = profiles.filter(profile => profile.role === 'player').length
   const pendingManagerRequests = profiles.filter(profile => profile.requested_role === 'venue_manager' && profile.role !== 'venue_manager').length
+  const pendingCoachRequests = profiles.filter(profile => profile.requested_role === 'coach' && profile.role !== 'coach').length
   const liveTournaments = tournaments.filter(t => t.status === 'in_progress')
   const upcomingTournaments = tournaments.filter(t => t.status === 'upcoming' || t.status === 'registration_open')
   const liveMatches = matches.filter(m => m.status === 'ongoing')
