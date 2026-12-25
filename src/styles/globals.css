@@ -622,3 +622,60 @@
 .academy-payment-note{font-size:10px;color:#929db0;text-align:center;line-height:1.5}
 @media(max-width:1000px){.academy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.academy-grid{grid-template-columns:1fr}.academy-filters{align-items:stretch;flex-direction:column}.academy-filters select{width:100%}.academy-modal{padding:21px}}
+
+
+/* Coach directory and workspace — Phase 2 */
+.account-choice-group{min-width:0;margin:0;padding:0;border:0}
+.account-choice-group legend{margin-bottom:9px;color:#56647b;font-size:11px;font-weight:700}
+.account-choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.account-choice{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:11px;border:1px solid #e4e9f1;border-radius:8px;background:#fff;color:#60708a;text-align:left}
+.account-choice svg{flex:none;color:#5479c7;margin-top:2px}
+.account-choice span{display:grid;gap:4px}
+.account-choice b{font-size:11px;color:#34445e}
+.account-choice small{font-size:9px;line-height:1.45;color:#8995a8}
+.account-choice.selected{border-color:#6d91e9;background:#f4f7ff;box-shadow:inset 0 0 0 1px #3268e91a}
+.account-choice-note{margin:9px 0 0;color:#8793a7;font-size:10px;line-height:1.5}
+.form-success{font-size:11px;color:#25845d}
+.coach-filters{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.coach-filters>label{display:flex;align-items:center;gap:9px;flex:1;color:#8794a8}
+.coach-filters input{width:100%;height:38px;border:0;outline:0;background:transparent;color:#34445e;font-size:11px}
+.coach-filters select{height:38px;min-width:150px;padding:0 10px;border:1px solid #e4e9f1;border-radius:7px;background:#fff;color:#53617a;font-size:11px}
+.coach-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.coach-card{min-width:0;margin:0}
+.coach-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#edf3ff;color:#4778e8}
+.coach-card h2{margin:13px 0 5px;font:800 16px Manrope,sans-serif}
+.coach-card>p{font-size:11px;line-height:1.6;color:#748198}
+.coach-city,.coach-meta>span{display:flex;align-items:center;gap:5px}
+.coach-city{color:#8996aa!important}
+.coach-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.coach-tags span{padding:5px 8px;border-radius:20px;background:#edf3ff;color:#4d6fb6;font-size:9px}
+.coach-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0;padding-top:12px;border-top:1px solid #edf0f5}
+.coach-meta>span{color:#8290a4;font-size:10px}
+.coach-meta strong{color:#263650;font-size:12px}
+.coach-card>.button-primary{width:100%;justify-content:center}
+.coach-modal-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#111d3880;overflow:auto}
+.coach-modal{position:relative;width:min(100%,510px);max-height:90vh;overflow:auto;margin:0;padding:25px}
+.coach-modal h2{margin:8px 0;font:800 21px Manrope,sans-serif}
+.coach-modal>p{color:#78869b;font-size:11px;line-height:1.6}
+.coach-modal>label,.coach-profile-form>label{display:grid;gap:7px;margin:13px 0;color:#56647b;font-size:11px;font-weight:700}
+.coach-modal input,.coach-modal textarea,.coach-profile-form input,.coach-profile-form textarea{width:100%;min-height:39px;padding:9px 11px;border:1px solid #e4e9f1;border-radius:7px;background:#fff;color:#34445e;font:inherit;font-size:11px}
+.coach-modal textarea,.coach-profile-form textarea{min-height:85px;resize:vertical}
+.coach-modal .button-primary{width:100%;justify-content:center;margin-top:8px}
+.coach-modal .button-primary:disabled{opacity:.5;cursor:not-allowed}
+.coach-close{position:absolute;top:12px;right:15px;border:0;background:transparent;color:#8793a7;font-size:24px}
+.coach-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.coach-profile-form>label{margin:5px 0 12px}
+.coach-wide{grid-column:1/-1}
+.coach-profile-form>.button-primary{justify-content:center}
+.coach-request-list{display:grid;gap:12px}
+.coach-request-card{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0}
+.coach-request-card h2{font:800 14px Manrope,sans-serif}
+.coach-request-card p{color:#8290a4;font-size:11px;line-height:1.5}
+.coach-request-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#f1f4f8;color:#6c788b;font-size:9px;font-weight:800;text-transform:capitalize}
+.coach-request-status.status-accepted{background:#eaf8f1;color:#24845c}
+.coach-request-status.status-declined,.coach-request-status.status-cancelled{background:#fff0ef;color:#bd514a}
+.coach-request-actions{display:flex;gap:7px;flex:none}
+.coach-request-actions button{min-height:34px;padding:0 11px;border:1px solid #dce5f4;border-radius:7px;background:#fff;color:#4567a5;font-size:10px;font-weight:700}
+.coach-request-actions button:disabled{opacity:.5}
+@media(max-width:1000px){.coach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.account-choice-options,.coach-grid,.coach-profile-form{grid-template-columns:1fr}.coach-filters{align-items:stretch;flex-direction:column}.coach-filters select{width:100%}.coach-profile-form>.coach-wide{grid-column:auto}.coach-request-card{align-items:flex-start;flex-direction:column}.coach-request-actions{width:100%}.coach-request-actions button{flex:1}}
