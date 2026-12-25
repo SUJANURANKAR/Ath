@@ -75,12 +75,12 @@ export default function RoleLoginPage() {
         .single()
 
       if (profileError) throw new Error('Could not verify your account role. Ensure the role setup SQL has been run in Supabase.')
-      if (profile.role !== role) {
+      if (profile.role !== role && !(role === 'player' && profile.role === 'coach')) {
         await supabase.auth.signOut()
         throw new Error(`This account is not registered as a ${config.roleLabel.toLowerCase()}. Use the correct login option.`)
       }
 
-      navigate(config.home, { replace: true })
+      navigate(profile.role === 'coach' ? '/coach' : config.home, { replace: true })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to log in. Please try again.')
     } finally {
