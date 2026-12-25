@@ -95,11 +95,11 @@ for select to authenticated using (profile_id=(select auth.uid()));
 create policy "Coach accounts submit profiles" on public.coaches
 for insert to authenticated with check (
   profile_id=(select auth.uid())
-  and exists (select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='coach')
+  and exists (select 1 from public.profiles p where p.id=(select auth.uid()) and (p.role='coach' or (p.role='player' and p.requested_role='coach')))
 );
 create policy "Coach owners update pending profiles" on public.coaches
 for update to authenticated
-using (profile_id=(select auth.uid()) and approval_status='pending')
+using (profile_id=(select auth.uid()))
 with check (profile_id=(select auth.uid()) and approval_status='pending');
 create policy "Admins manage coach profiles" on public.coaches
 for all to authenticated
