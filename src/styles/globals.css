@@ -581,3 +581,44 @@
 .norm-live-stage-table>.norm-table-scroll>.norm-data-table th,.norm-live-stage-table>.norm-table-scroll>.norm-data-table td{white-space:nowrap!important;max-width:320px!important;padding:11px 13px!important}
 .norm-live-stage-table>.norm-table-scroll>.norm-data-table td{overflow:hidden!important;text-overflow:ellipsis!important}
 @media(max-width:700px){.norm-live-stage-table>.norm-table-heading{align-items:flex-start!important;flex-direction:column!important}.norm-live-stage-table>.norm-table-scroll>.norm-data-table th,.norm-live-stage-table>.norm-table-scroll>.norm-data-table td{padding:9px 10px!important}}
+
+
+/* Academy discovery — Phase 1 */
+.academy-filters{display:flex;gap:12px;align-items:center;margin-bottom:18px;padding:14px}
+.academy-search{display:flex;align-items:center;gap:10px;flex:1;color:#93a0b3}
+.academy-search input{width:100%;border:0;outline:0;font-size:12px;color:#283650;background:transparent}
+.academy-filters select{height:38px;min-width:155px;border:1px solid #e4e9f1;border-radius:7px;padding:0 10px;background:#fff;color:#53617a;font-size:11px}
+.academy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.academy-card{margin:0;min-width:0}
+.academy-card-top{display:flex;align-items:center;justify-content:space-between}
+.academy-mark{width:42px;height:42px;border-radius:11px;background:#edf3ff;color:#4778e8;display:grid;place-items:center}
+.academy-verified{display:flex;align-items:center;gap:4px;font-size:9px;color:#23845c}
+.academy-card h2{font:800 16px Manrope;margin:15px 0 7px}
+.academy-location,.academy-detail-line{display:flex;align-items:center;gap:6px;color:#8996aa;font-size:11px}
+.academy-description{font-size:11px;line-height:1.6;color:#68768d;min-height:52px}
+.academy-sports{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.academy-sports span{font-size:9px;color:#4d6fb6;background:#edf3ff;border-radius:20px;padding:5px 8px}
+.academy-card-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #edf0f5;padding-top:13px;gap:8px}
+.academy-card-footer>span{display:flex;align-items:center;gap:5px;color:#8996aa;font-size:10px}
+.academy-card-footer .button-primary{height:34px;font-size:10px}
+.academy-modal-backdrop{position:fixed;inset:0;z-index:50;background:#111d3880;display:grid;place-items:center;padding:20px;overflow:auto}
+.academy-modal{position:relative;width:min(100%,560px);max-height:90vh;overflow:auto;margin:0;padding:27px}
+.academy-modal-close{position:absolute;right:16px;top:13px;border:0;background:transparent;color:#8793a7;font-size:25px}
+.academy-modal h2{font:800 22px Manrope;margin:8px 0}
+.academy-modal h3{font:800 13px Manrope;margin:22px 0 10px}
+.academy-detail-line{margin:8px 0}
+.academy-plan-option{display:flex;align-items:center;gap:10px;border:1px solid #e5eaf2;border-radius:9px;padding:12px;margin:8px 0;cursor:pointer}
+.academy-plan-option.selected{border-color:#3268e9;background:#f5f8ff}
+.academy-plan-option input{accent-color:#3268e9}
+.academy-plan-option>span{display:grid;gap:4px;flex:1}
+.academy-plan-option b{font-size:11px}
+.academy-plan-option small{font-size:10px;color:#929db0}
+.academy-plan-option>strong{font-size:13px;color:#263650;text-align:right}
+.academy-plan-option>strong small{display:block;font-weight:400}
+.academy-note-label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#56647b;margin-top:15px}
+.academy-note-label textarea{min-height:75px;border:1px solid #e4e9f1;border-radius:7px;padding:10px;font:inherit;font-size:11px;resize:vertical}
+.academy-submit{width:100%;justify-content:center;margin-top:12px}
+.academy-submit:disabled{opacity:.55;cursor:not-allowed}
+.academy-payment-note{font-size:10px;color:#929db0;text-align:center;line-height:1.5}
+@media(max-width:1000px){.academy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.academy-grid{grid-template-columns:1fr}.academy-filters{align-items:stretch;flex-direction:column}.academy-filters select{width:100%}.academy-modal{padding:21px}}
