@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Building2, ShieldCheck, Users } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
@@ -46,10 +46,40 @@ export default function RoleLoginPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [resetMessage, setResetMessage] = useState('')
+  const [currentRole, setCurrentRole] = useState<string | null>(null)
+  const [checkingRole, setCheckingRole] = useState(false)
   const navigate = useNavigate()
   const { user } = useAuth()
 
-  if (user) return <Navigate to={role === 'player' ? '/coach' : config.home} replace />
+  useEffect(() => {
+    let active = true
+    async function resolveSignedInRole() {
+      if (!user || !supabase) {
+        setCurrentRole(null)
+        setCheckingRole(false)
+        return
+      }
+      setCheckingRole(true)
+      const { data, error: roleError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+      if (!active) return
+      setCurrentRole(roleError ? null : data?.role ?? null)
+      setCheckingRole(false)
+    }
+    void resolveSignedInRole()
+    return () => { active = false }
+  }, [user])
+
+  if (user && checkingRole) return <div className="app-loading">Verifying account permissions…</div>
+  if (user && currentRole) {
+    const destination = currentRole === 'coach' ? '/coach'
+      : currentRole === 'admin' ? '/admin'
+      : currentRole === 'venue_manager' ? '/venue' : '/'
+    return <Navigate to={destination} replace />
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -136,7 +166,7 @@ export default function RoleLoginPage() {
       {role === 'admin' ? (
         <p className="auth-switch">Admin accounts are created or promoted by an existing trusted administrator.</p>
       ) : (
-        <p className="auth-switch">New to AthletiQ? <Link to="/signup">Create a player or venue account</Link></p>
+        <p className="auth-switch">New to AthletiQ? <Link to="/signup">Create a player, coach or venue account</Link></p>
       )}
     </div>
   )
