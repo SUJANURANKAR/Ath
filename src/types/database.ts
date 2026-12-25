@@ -10,8 +10,8 @@ export interface Profile extends Record<string, unknown> {
   city: string | null
   bio: string | null
   skill_level: 'beginner' | 'intermediate' | 'advanced' | 'professional'
-  role: 'admin' | 'venue_manager' | 'player'
-  requested_role: 'player' | 'venue_manager' | 'admin'
+  role: 'admin' | 'venue_manager' | 'player' | 'coach'
+  requested_role: 'player' | 'venue_manager' | 'admin' | 'coach'
   created_at: Timestamp
   updated_at: Timestamp
 }
