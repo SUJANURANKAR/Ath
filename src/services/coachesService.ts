@@ -1,74 +1,31 @@
 import { supabase } from '../lib/supabase'
 
 export interface Coach {
-  id: string
-  profile_id: string
-  full_name: string
-  bio: string | null
-  sports: string[]
-  qualifications: string[]
-  experience_years: number
-  city: string
-  hourly_rate: number
-  contact_email: string | null
-  contact_phone: string | null
-  approval_status: 'pending' | 'approved' | 'rejected'
+  id: string; profile_id: string; full_name: string; bio: string | null; sports: string[];
+  qualifications: string[]; experience_years: number; city: string; hourly_rate: number;
+  contact_email: string | null; contact_phone: string | null; approval_status: 'pending'|'approved'|'rejected';
 }
 export interface CoachingRequest {
-  id: string
-  coach_id: string
-  player_id: string
-  requested_date: string | null
-  message: string | null
-  status: 'pending' | 'accepted' | 'declined' | 'cancelled'
-  created_at: string
-  coach?: { city: string; sports: string[]; profile: { full_name: string } | null } | null
-  player?: { full_name: string } | null
+  id: string; coach_id: string; player_id: string; requested_date: string|null; message: string|null;
+  status: 'pending'|'accepted'|'declined'|'cancelled'; created_at: string;
+  coach?: { city:string; sports:string[]; profile:{full_name:string}|null }|null; player?:{full_name:string}|null;
 }
-type Db = { from: (table: string) => any }
-const db = (): Db => {
-  if (!supabase) throw new Error('Supabase is not configured.')
-  return supabase as unknown as Db
-}
-
-export async function listCoaches(): Promise<Coach[]> {
-  const { data, error } = await db().from('coaches')
-    .select('id,profile_id,bio,sports,qualifications,experience_years,city,hourly_rate,contact_email,contact_phone,approval_status,profiles!coaches_profile_id_fkey(full_name)')
-    .eq('approval_status', 'approved').eq('is_active', true).order('city')
-  if (error) throw error
-  return (data ?? []).map((row: any) => ({ ...row, full_name: row.profiles?.full_name ?? 'Coach', sports: row.sports ?? [], qualifications: row.qualifications ?? [] }))
-}
-export async function getMyCoachProfile(profileId: string): Promise<Coach | null> {
-  const { data, error } = await db().from('coaches')
-    .select('id,profile_id,bio,sports,qualifications,experience_years,city,hourly_rate,contact_email,contact_phone,approval_status')
-    .eq('profile_id', profileId).maybeSingle()
-  if (error) throw error
-  return data
-}
-export async function saveCoachProfile(profileId: string, changes: Partial<Pick<Coach,'bio'|'sports'|'qualifications'|'experience_years'|'city'|'hourly_rate'|'contact_email'|'contact_phone'>>): Promise<void> {
-  const existing = await getMyCoachProfile(profileId)
-  const payload = { ...changes, profile_id: profileId, approval_status: 'pending', updated_at: new Date().toISOString() }
-  const { error } = existing
-    ? await db().from('coaches').update(payload).eq('id', existing.id)
-    : await db().from('coaches').insert(payload)
-  if (error) throw error
-}
-export async function createCoachingRequest(coachId: string, playerId: string, requestedDate: string, message: string): Promise<void> {
-  const { error } = await db().from('coaching_requests').insert({ coach_id: coachId, player_id: playerId, requested_date: requestedDate || null, message: message.trim() || null })
-  if (error) {
-    if (error.code === '23505') throw new Error('You already have a request for this coach on that date.')
-    throw error
-  }
-}
-export async function listMyCoachingRequests(userId: string, asCoach: boolean): Promise<CoachingRequest[]> {
-  const query = db().from('coaching_requests')
-    .select('id,coach_id,player_id,requested_date,message,status,created_at,coaches(city,sports,profiles!coaches_profile_id_fkey(full_name)),profiles!coaching_requests_player_id_fkey(full_name)')
-    .order('created_at', { ascending: false })
-  const { data, error } = await (asCoach ? query : query.eq('player_id', userId))
-  if (error) throw error
-  return (data ?? []).map((row: any) => ({ ...row, coach: row.coaches ? { ...row.coaches, profile: row.coaches.profiles } : null, player: row.profiles }))
-}
-export async function updateCoachingRequest(requestId: string, status: 'accepted'|'declined'|'cancelled'): Promise<void> {
-  const { error } = await db().from('coaching_requests').update({ status }).eq('id', requestId)
-  if (error) throw error
-}
+export interface Availability { id:string; coach_id:string; day_of_week:number; start_time:string; end_time:string; timezone:string; is_active:boolean }
+export interface CoachingSession { id:string; request_id:string; coach_id:string; player_id:string; starts_at:string; ends_at:string; location:string|null; meeting_url:string|null; fee:number; status:'scheduled'|'completed'|'cancelled'; coach_notes:string|null; coach?:{profiles?:{full_name:string}}; player?:{full_name:string}; review?:CoachReview[] }
+export interface CoachReview { id:string; session_id:string; coach_id:string; player_id:string; rating:number; comment:string|null; created_at:string; profiles?:{full_name:string} }
+type Db={from:(table:string)=>any}
+const db=():Db=>{if(!supabase)throw new Error('Supabase is not configured.');return supabase as unknown as Db}
+export async function listCoaches():Promise<Coach[]>{const {data,error}=await db().from('coaches').select('id,profile_id,bio,sports,qualifications,experience_years,city,hourly_rate,contact_email,contact_phone,approval_status,profiles!coaches_profile_id_fkey(full_name)').eq('approval_status','approved').eq('is_active',true).order('city');if(error)throw error;return(data??[]).map((r:any)=>({...r,full_name:r.profiles?.full_name??'Coach',sports:r.sports??[],qualifications:r.qualifications??[]}))}
+export async function getMyCoachProfile(profileId:string):Promise<Coach|null>{const {data,error}=await db().from('coaches').select('id,profile_id,bio,sports,qualifications,experience_years,city,hourly_rate,contact_email,contact_phone,approval_status').eq('profile_id',profileId).maybeSingle();if(error)throw error;return data}
+export async function saveCoachProfile(profileId:string,changes:Partial<Pick<Coach,'bio'|'sports'|'qualifications'|'experience_years'|'city'|'hourly_rate'|'contact_email'|'contact_phone'>>):Promise<void>{const existing=await getMyCoachProfile(profileId);const payload={...changes,profile_id:profileId,approval_status:'pending',updated_at:new Date().toISOString()};const {error}=existing?await db().from('coaches').update(payload).eq('id',existing.id):await db().from('coaches').insert(payload);if(error)throw error}
+export async function createCoachingRequest(coachId:string,playerId:string,requestedDate:string,message:string):Promise<void>{const {error}=await db().from('coaching_requests').insert({coach_id:coachId,player_id:playerId,requested_date:requestedDate||null,message:message.trim()||null});if(error){if(error.code==='23505')throw new Error('You already have a request for this coach on that date.');throw error}}
+export async function listMyCoachingRequests(userId:string,asCoach:boolean):Promise<CoachingRequest[]>{let query=db().from('coaching_requests').select('id,coach_id,player_id,requested_date,message,status,created_at,coaches(city,sports,profiles!coaches_profile_id_fkey(full_name)),profiles!coaching_requests_player_id_fkey(full_name)').order('created_at',{ascending:false});if(asCoach){const {data:coach,error}=await db().from('coaches').select('id').eq('profile_id',userId).maybeSingle();if(error)throw error;if(!coach)return[];query=query.eq('coach_id',coach.id)}else query=query.eq('player_id',userId);const {data,error}=await query;if(error)throw error;return(data??[]).map((r:any)=>({...r,coach:r.coaches?{...r.coaches,profile:r.coaches.profiles}:null,player:r.profiles}))}
+export async function updateCoachingRequest(requestId:string,status:'accepted'|'declined'|'cancelled'):Promise<void>{const {error}=await db().from('coaching_requests').update({status}).eq('id',requestId);if(error)throw error}
+export async function listAvailability(coachId:string):Promise<Availability[]>{const {data,error}=await db().from('coach_availability').select('*').eq('coach_id',coachId).eq('is_active',true).order('day_of_week').order('start_time');if(error)throw error;return data??[]}
+export async function saveAvailability(coachId:string,day:number,start:string,end:string):Promise<void>{const {error}=await db().from('coach_availability').upsert({coach_id:coachId,day_of_week:day,start_time:start,end_time:end,is_active:true},{onConflict:'coach_id,day_of_week,start_time,end_time'});if(error)throw error}
+export async function removeAvailability(id:string):Promise<void>{const {error}=await db().from('coach_availability').delete().eq('id',id);if(error)throw error}
+export async function listSessions(userId:string,asCoach:boolean):Promise<CoachingSession[]>{let query=db().from('coaching_sessions').select('*,coach:coaches(profiles!coaches_profile_id_fkey(full_name)),player:profiles!coaching_sessions_player_id_fkey(full_name),review:coach_reviews(*)').order('starts_at');if(asCoach){const {data:c,error}=await db().from('coaches').select('id').eq('profile_id',userId).maybeSingle();if(error)throw error;if(!c)return[];query=query.eq('coach_id',c.id)}else query=query.eq('player_id',userId);const {data,error}=await query;if(error)throw error;return data??[]}
+export async function scheduleSession(request:CoachingRequest,startsAt:string,endsAt:string,location:string,meetingUrl:string,fee:number):Promise<void>{const {error}=await db().from('coaching_sessions').insert({request_id:request.id,coach_id:request.coach_id,player_id:request.player_id,starts_at:startsAt,ends_at:endsAt,location:location||null,meeting_url:meetingUrl||null,fee});if(error){if(error.code==='23505')throw new Error('A session is already scheduled for this request.');throw error}}
+export async function updateSessionStatus(id:string,status:'completed'|'cancelled',notes:string):Promise<void>{const {error}=await db().from('coaching_sessions').update({status,coach_notes:notes,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error}
+export async function submitCoachReview(session:CoachingSession,rating:number,comment:string):Promise<void>{const {error}=await db().from('coach_reviews').insert({session_id:session.id,coach_id:session.coach_id,player_id:session.player_id,rating,comment:comment.trim()||null});if(error){if(error.code==='23505')throw new Error('You have already reviewed this session.');throw error}}
+export async function getCoachRatings(coachId:string):Promise<{average_rating:number;review_count:number}>{const {data,error}=await db().from('coach_rating_summary').select('average_rating,review_count').eq('coach_id',coachId).maybeSingle();if(error)throw error;return data??{average_rating:0,review_count:0}}
