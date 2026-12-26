@@ -679,3 +679,20 @@
 .coach-request-actions button:disabled{opacity:.5}
 @media(max-width:1000px){.coach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.account-choice-options,.coach-grid,.coach-profile-form{grid-template-columns:1fr}.coach-filters{align-items:stretch;flex-direction:column}.coach-filters select{width:100%}.coach-profile-form>.coach-wide{grid-column:auto}.coach-request-card{align-items:flex-start;flex-direction:column}.coach-request-actions{width:100%}.coach-request-actions button{flex:1}}
+
+
+/* Player academy enrollment and membership status */
+.my-academy-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 22px}
+.my-academy-stat{display:flex;align-items:center;gap:13px;padding:18px 20px}
+.my-academy-stat>span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--surface-soft,#f1f5f9);color:var(--primary,#2563eb)}
+.my-academy-stat div{display:grid;gap:3px}.my-academy-stat b{font-size:23px;line-height:1.1}.my-academy-stat small,.my-academy-details small{color:var(--text-muted,#64748b);font-size:12px}
+.my-academy-list{display:grid;gap:15px}.my-academy-card{padding:21px}
+.my-academy-card-heading,.my-academy-identity,.my-academy-footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.my-academy-identity{justify-content:flex-start;min-width:0}.my-academy-identity h2{margin:0 0 5px;font-size:18px}.my-academy-identity .academy-location{margin:0;flex-wrap:wrap}
+.enrollment-status{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap}
+.status-pending{background:#fff7e6;color:#9a6700}.status-approved{background:#e8f7ee;color:#187443}.status-rejected,.status-cancelled{background:#fceeee;color:#a33b3b}
+.my-academy-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:19px 0 14px;padding:15px 0;border-top:1px solid var(--border,#e5e7eb);border-bottom:1px solid var(--border,#e5e7eb)}
+.my-academy-details>div{display:grid;gap:6px;min-width:0}.my-academy-details b{display:flex;align-items:center;gap:6px;font-size:14px}
+.my-academy-note,.my-academy-reviewed{font-size:13px;color:var(--text-muted,#64748b);margin:10px 0}.my-academy-footer{margin-top:14px}
+.my-academy-contact{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.my-academy-contact a{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted,#64748b);font-size:13px;text-decoration:none}
+@media(max-width:760px){.my-academy-summary{grid-template-columns:1fr}.my-academy-card-heading,.my-academy-footer{align-items:flex-start;flex-direction:column}.my-academy-details{grid-template-columns:repeat(2,minmax(0,1fr))}.enrollment-status{white-space:normal}}
