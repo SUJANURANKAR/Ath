@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Activity, ClipboardList, UserRound, LogOut } from 'lucide-react'
+import { Activity, ClipboardList, UserRound, LogOut, CalendarDays, Files } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function CoachLayout() {
@@ -7,6 +7,8 @@ export default function CoachLayout() {
   const links = [
     { to: '/coach', label: 'My Profile', icon: UserRound, end: true },
     { to: '/coach/requests', label: 'Coaching Requests', icon: ClipboardList },
+    { to: '/coach/sessions', label: 'Availability & Sessions', icon: CalendarDays },
+    { to: '/coach/documents', label: 'Certificates', icon: Files },
   ]
   return <div className="app-shell">
     <aside className="sidebar">
