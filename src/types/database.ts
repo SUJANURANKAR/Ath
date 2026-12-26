@@ -168,6 +168,88 @@ export interface CommunityPost extends Record<string, unknown> {
   updated_at: Timestamp
 }
 
+export interface Academy extends Record<string, unknown> {
+  id: UUID
+  owner_id: UUID
+  academy_name: string
+  description: string | null
+  address: string
+  city: string
+  contact_phone: string | null
+  email: string | null
+  logo_url: string | null
+  sports: string[]
+  facilities: string[]
+  approval_status: 'pending' | 'approved' | 'rejected'
+  is_active: boolean
+  created_at: Timestamp
+  updated_at: Timestamp
+}
+
+export interface CoachRecord extends Record<string, unknown> {
+  id: UUID
+  profile_id: UUID
+  bio: string | null
+  sports: string[]
+  qualifications: string[]
+  experience_years: number
+  city: string
+  hourly_rate: number
+  contact_email: string | null
+  contact_phone: string | null
+  approval_status: 'pending' | 'approved' | 'rejected'
+  is_active: boolean
+  created_at: Timestamp
+  updated_at: Timestamp
+}
+
+export interface CoachingRequestRecord extends Record<string, unknown> {
+  id: UUID
+  coach_id: UUID
+  player_id: UUID
+  requested_date: string | null
+  message: string | null
+  status: 'pending' | 'accepted' | 'declined' | 'cancelled'
+  created_at: Timestamp
+}
+
+export interface CoachAvailabilityRecord extends Record<string, unknown> {
+  id: UUID
+  coach_id: UUID
+  day_of_week: number
+  start_time: string
+  end_time: string
+  timezone: string
+  is_active: boolean
+  created_at: Timestamp
+}
+
+export interface CoachingSessionRecord extends Record<string, unknown> {
+  id: UUID
+  request_id: UUID
+  coach_id: UUID
+  player_id: UUID
+  starts_at: Timestamp
+  ends_at: Timestamp
+  location: string | null
+  meeting_url: string | null
+  fee: number
+  status: 'scheduled' | 'completed' | 'cancelled'
+  coach_notes: string | null
+  created_at: Timestamp
+  updated_at: Timestamp
+}
+
+export interface CoachReviewRecord extends Record<string, unknown> {
+  id: UUID
+  session_id: UUID
+  coach_id: UUID
+  player_id: UUID
+  rating: number
+  comment: string | null
+  created_at: Timestamp
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -246,6 +328,48 @@ export type Database = {
         Update: Partial<Booking>
         Relationships: []
       }
+      academies: {
+        Row: Academy
+        Insert: Omit<Academy, 'id' | 'created_at' | 'updated_at' | 'approval_status' | 'is_active'>
+          & Partial<Pick<Academy, 'id' | 'created_at' | 'updated_at' | 'approval_status' | 'is_active'>>
+        Update: Partial<Academy>
+        Relationships: []
+      }
+      coaches: {
+        Row: CoachRecord
+        Insert: Omit<CoachRecord, 'id' | 'created_at' | 'updated_at' | 'approval_status' | 'is_active'>
+          & Partial<Pick<CoachRecord, 'id' | 'created_at' | 'updated_at' | 'approval_status' | 'is_active'>>
+        Update: Partial<CoachRecord>
+        Relationships: []
+      }
+      coaching_requests: {
+        Row: CoachingRequestRecord
+        Insert: Omit<CoachingRequestRecord, 'id' | 'created_at' | 'status'>
+          & Partial<Pick<CoachingRequestRecord, 'id' | 'created_at' | 'status'>>
+        Update: Partial<CoachingRequestRecord>
+        Relationships: []
+      }
+      coach_availability: {
+        Row: CoachAvailabilityRecord
+        Insert: Omit<CoachAvailabilityRecord, 'id' | 'created_at' | 'timezone' | 'is_active'>
+          & Partial<Pick<CoachAvailabilityRecord, 'id' | 'created_at' | 'timezone' | 'is_active'>>
+        Update: Partial<CoachAvailabilityRecord>
+        Relationships: []
+      }
+      coaching_sessions: {
+        Row: CoachingSessionRecord
+        Insert: Omit<CoachingSessionRecord, 'id' | 'created_at' | 'updated_at' | 'status' | 'fee'>
+          & Partial<Pick<CoachingSessionRecord, 'id' | 'created_at' | 'updated_at' | 'status' | 'fee'>>
+        Update: Partial<CoachingSessionRecord>
+        Relationships: []
+      }
+      coach_reviews: {
+        Row: CoachReviewRecord
+        Insert: Omit<CoachReviewRecord, 'id' | 'created_at'>
+          & Partial<Pick<CoachReviewRecord, 'id' | 'created_at'>>
+        Update: Partial<CoachReviewRecord>
+        Relationships: []
+      }
       community_posts: {
         Row: CommunityPost
         Insert: Omit<CommunityPost, 'id' | 'created_at' | 'updated_at'>
@@ -254,7 +378,7 @@ export type Database = {
         Relationships: []
       }
     }
-    Views: Record<string, never>
+    Views: { coach_rating_summary: { Row: { coach_id: UUID; average_rating: number; review_count: number }; Relationships: [] } }
     Functions: {
       approve_team_join_request: {
         Args: { p_request_id: string }
