@@ -45,6 +45,26 @@ export async function listAcademies(): Promise<AcademyDirectoryItem[]> {
   }))
 }
 
+export interface AcademyEnrollment {
+  id: string; academy_id: string; plan_id: string; status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  player_note: string | null; created_at: string; reviewed_at: string | null;
+  academy: { academy_name: string; address: string; city: string; contact_phone: string | null; email: string | null };
+  plan: { plan_name: string; description: string | null; monthly_fee: number; duration_months: number; benefits: string[] };
+}
+
+export async function listMyAcademyEnrollments(playerId: string): Promise<AcademyEnrollment[]> {
+  const { data, error } = await db().from('academy_enrollments')
+    .select('id,academy_id,plan_id,status,player_note,created_at,reviewed_at,academies!academy_enrollments_academy_id_fkey(academy_name,address,city,contact_phone,email),academy_membership_plans!academy_enrollments_plan_id_fkey(plan_name,description,monthly_fee,duration_months,benefits)')
+    .eq('player_id', playerId).order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []).map((row: any) => ({ id: row.id, academy_id: row.academy_id, plan_id: row.plan_id, status: row.status, player_note: row.player_note, created_at: row.created_at, reviewed_at: row.reviewed_at, academy: row.academies, plan: row.academy_membership_plans })).filter((row: AcademyEnrollment) => row.academy && row.plan)
+}
+
+export async function cancelAcademyEnrollment(enrollmentId: string, playerId: string): Promise<void> {
+  const { data, error } = await db().from('academy_enrollments').update({ status: 'cancelled' }).eq('id', enrollmentId).eq('player_id', playerId).eq('status', 'pending').select('id').maybeSingle()
+  if (error) throw error
+  if (!data) throw new Error('This request is no longer pending and cannot be cancelled.')
+}
 export async function requestAcademyEnrollment(academyId: string, planId: string, playerId: string, playerNote: string): Promise<void> {
   const { error } = await db().from('academy_enrollments').insert({
     academy_id: academyId,
