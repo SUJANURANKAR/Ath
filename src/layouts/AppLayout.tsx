@@ -16,7 +16,6 @@ import {
   Users,
   X,
   UserRound,
-  Database,
 } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -35,7 +34,6 @@ const navigation = [
   { to: '/bookings', label: 'Bookings', icon: CalendarPlus },
   { to: '/community', label: 'Community', icon: MessageCircle },
   { to: '/profile', label: 'Profile', icon: UserRound },
-  { to: '/dbms-lab', label: 'DA', icon: Database },
 ]
 
 export default function AppLayout() {
