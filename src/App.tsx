@@ -23,6 +23,7 @@ import CoachesPage from './pages/coaches/CoachesPage'
 import CoachProfilePage from './pages/coaches/CoachProfilePage'
 import CoachingRequestsPage from './pages/coaches/CoachingRequestsPage'
 import CoachingLifecyclePage from './pages/coaches/CoachingLifecyclePage'
+import DocumentUploadsPage from './pages/profile/DocumentUploadsPage'
 import CoachLayout from './layouts/CoachLayout'
 
 function AppRoutes() {
@@ -53,6 +54,7 @@ function AppRoutes() {
             <Route path="/coaches" element={<CoachesPage />} />
             <Route path="/my-coaching" element={<CoachingRequestsPage />} />
             <Route path="/my-sessions" element={<CoachingLifecyclePage />} />
+            <Route path="/documents" element={<DocumentUploadsPage />} />
             <Route path="/coach/apply" element={<CoachProfilePage applyMode />} />
           </Route>
         </Route>
@@ -64,6 +66,7 @@ function AppRoutes() {
             <Route index element={<CoachProfilePage />} />
             <Route path="requests" element={<CoachingRequestsPage asCoach />} />
             <Route path="sessions" element={<CoachingLifecyclePage asCoach />} />
+            <Route path="documents" element={<DocumentUploadsPage coachMode />} />
           </Route>
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['venue_manager']} />}>
