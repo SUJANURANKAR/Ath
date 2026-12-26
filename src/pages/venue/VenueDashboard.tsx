@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Building2, MapPin, Plus, RefreshCw, Pencil, Send, CalendarCheck, Check, X, ToggleLeft, ToggleRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { GraduationCap } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabase'
 import { listSports } from '../../services/sportsService'
@@ -110,7 +112,7 @@ export default function VenueDashboard() {
   const counts = { all: venues.length, pending: venues.filter(v => v.status === 'pending').length, approved: venues.filter(v => v.status === 'approved').length }
   const approvedVenues = venues.filter(v => v.status === 'approved')
   return <div className="page-container portal-page">
-    <div className="page-heading"><div><div className="eyebrow">VENUE OPERATIONS</div><h1>Venue manager dashboard</h1><p>Manage your listings, courts and player reservations.</p></div><button className="button-secondary" onClick={() => void signOut()}>Sign out</button></div>
+    <div className="page-heading"><div><div className="eyebrow">VENUE OPERATIONS</div><h1>Venue manager dashboard</h1><p>Manage your listings, courts and player reservations.</p></div><div className="venue-toolbar"><Link className="button-secondary" to="/venue/academies"><GraduationCap size={15}/> Manage academies</Link><button className="button-secondary" onClick={() => void signOut()}>Sign out</button></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="form-success" role="status">{message}</p>}
     <div className="stats-grid"><article className="stat-card"><span className="stat-icon"><Building2 size={18}/></span><small>Your venues</small><strong>{counts.all}</strong></article><article className="stat-card"><span className="stat-icon"><Send size={18}/></span><small>Pending review</small><strong>{counts.pending}</strong></article><article className="stat-card"><span className="stat-icon"><MapPin size={18}/></span><small>Approved</small><strong>{counts.approved}</strong></article><article className="stat-card"><span className="stat-icon"><CalendarCheck size={18}/></span><small>Booking requests</small><strong>{bookings.filter(b=>b.status==='pending').length}</strong></article></div>
     <section className="content-card">
