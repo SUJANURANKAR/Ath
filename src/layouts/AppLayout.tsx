@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import {
   Activity,
-  Award,
-  GraduationCap,
   Bell,
   CalendarDays,
   CalendarPlus,
@@ -23,11 +21,6 @@ import { useAuth } from '../context/AuthContext'
 const navigation = [
   { to: '/', label: 'Dashboard', icon: Home, end: true },
   { to: '/teams', label: 'Teams', icon: Users },
-  { to: '/academies', label: 'Academies', icon: GraduationCap },
-  { to: '/my-academies', label: 'My Academies', icon: GraduationCap },
-  { to: '/coaches', label: 'Find a Coach', icon: Users },
-  { to: '/my-coaching', label: 'My Coaching', icon: CalendarDays },
-  { to: '/coach/apply', label: 'Apply as Coach', icon: Award },
   { to: '/tournaments', label: 'Tournaments', icon: Trophy },
   { to: '/matches', label: 'Matches', icon: CalendarDays },
   { to: '/venues', label: 'Venues', icon: MapPin },
