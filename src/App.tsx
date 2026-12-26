@@ -22,6 +22,7 @@ import NormalizationLabPage from './pages/dbms/NormalizationLabPage'
 import CoachesPage from './pages/coaches/CoachesPage'
 import CoachProfilePage from './pages/coaches/CoachProfilePage'
 import CoachingRequestsPage from './pages/coaches/CoachingRequestsPage'
+import CoachingLifecyclePage from './pages/coaches/CoachingLifecyclePage'
 import CoachLayout from './layouts/CoachLayout'
 
 function AppRoutes() {
@@ -51,6 +52,7 @@ function AppRoutes() {
             <Route path="/dbms-lab" element={<NormalizationLabPage />} />
             <Route path="/coaches" element={<CoachesPage />} />
             <Route path="/my-coaching" element={<CoachingRequestsPage />} />
+            <Route path="/my-sessions" element={<CoachingLifecyclePage />} />
             <Route path="/coach/apply" element={<CoachProfilePage applyMode />} />
           </Route>
         </Route>
@@ -61,6 +63,7 @@ function AppRoutes() {
           <Route path="/coach" element={<CoachLayout />}>
             <Route index element={<CoachProfilePage />} />
             <Route path="requests" element={<CoachingRequestsPage asCoach />} />
+            <Route path="sessions" element={<CoachingLifecyclePage asCoach />} />
           </Route>
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['venue_manager']} />}>
