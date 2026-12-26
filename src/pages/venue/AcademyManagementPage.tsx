@@ -34,8 +34,8 @@ export default function AcademyManagementPage() {
     try {
       const [a, p, e] = await Promise.all([
         db().from('academies').select('id,academy_name,description,address,city,approval_status,is_active').eq('owner_id', user.id).order('created_at', { ascending: false }),
-        supabase.from('academy_membership_plans').select('id,academy_id,plan_name,monthly_fee,duration_months,is_active').order('created_at', { ascending: false }),
-        supabase.from('academy_enrollments').select('id,player_id,academy_id,plan_id,status,player_note,created_at,profiles(full_name,email),academies(academy_name),academy_membership_plans(plan_name)').order('created_at', { ascending: false }),
+        db().from('academy_membership_plans').select('id,academy_id,plan_name,monthly_fee,duration_months,is_active').order('created_at', { ascending: false }),
+        db().from('academy_enrollments').select('id,player_id,academy_id,plan_id,status,player_note,created_at,profiles(full_name,email),academies(academy_name),academy_membership_plans(plan_name)').order('created_at', { ascending: false }),
       ])
       if (a.error) throw a.error
       if (p.error) throw p.error
@@ -55,7 +55,7 @@ export default function AcademyManagementPage() {
     if (!supabase || !user) return
     setBusy(true); setError(''); setNotice('')
     try {
-      const { data, error: insertError } = await supabase.from('academies').insert({ owner_id: user.id, academy_name: name.trim(), description: description.trim() || null, address: address.trim(), city: city.trim(), sports: ['Football'], facilities: ['Coaching', 'Changing rooms'], approval_status: 'pending', is_active: true }).select('id').single()
+      const { data, error: insertError } = await db().from('academies').insert({ owner_id: user.id, academy_name: name.trim(), description: description.trim() || null, address: address.trim(), city: city.trim(), sports: ['Football'], facilities: ['Coaching', 'Changing rooms'], approval_status: 'pending', is_active: true }).select('id').single()
       if (insertError) throw insertError
       setSelectedAcademy(data.id); setName(''); setDescription(''); setAddress(''); setCity('')
       setNotice('Academy submitted. An administrator must approve it before players can discover it.')
@@ -69,7 +69,7 @@ export default function AcademyManagementPage() {
     if (!supabase || !selectedAcademy) return
     setBusy(true); setError(''); setNotice('')
     try {
-      const { error: insertError } = await supabase.from('academy_membership_plans').insert({ academy_id: selectedAcademy, plan_name: planName.trim(), monthly_fee: Number(fee), duration_months: Number(duration), benefits: ['Coached training', 'Progress tracking'], is_active: true })
+      const { error: insertError } = await db().from('academy_membership_plans').insert({ academy_id: selectedAcademy, plan_name: planName.trim(), monthly_fee: Number(fee), duration_months: Number(duration), benefits: ['Coached training', 'Progress tracking'], is_active: true })
       if (insertError) throw insertError
       setNotice('Membership plan created.'); await refresh()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create membership plan.') }
@@ -80,7 +80,7 @@ export default function AcademyManagementPage() {
     if (!supabase || !user) return
     setBusy(true); setError(''); setNotice('')
     try {
-      const { error: updateError } = await supabase.from('academy_enrollments').update({ status, reviewed_at: new Date().toISOString(), reviewed_by: user.id }).eq('id', enrollmentId).eq('status', 'pending')
+      const { error: updateError } = await db().from('academy_enrollments').update({ status, reviewed_at: new Date().toISOString(), reviewed_by: user.id }).eq('id', enrollmentId).eq('status', 'pending')
       if (updateError) throw updateError
       setNotice(status === 'approved' ? 'Enrollment approved.' : 'Enrollment rejected.')
       await refresh()
