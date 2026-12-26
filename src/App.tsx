@@ -26,6 +26,7 @@ import CoachingRequestsPage from './pages/coaches/CoachingRequestsPage'
 import CoachingLifecyclePage from './pages/coaches/CoachingLifecyclePage'
 import DocumentUploadsPage from './pages/profile/DocumentUploadsPage'
 import CoachLayout from './layouts/CoachLayout'
+import AcademyManagementPage from './pages/venue/AcademyManagementPage'
 
 function AppRoutes() {
   return (
@@ -73,6 +74,7 @@ function AppRoutes() {
         </Route>
         <Route element={<RoleProtectedRoute allowedRoles={['venue_manager']} />}>
           <Route path="/venue" element={<PortalHomePage portal="venue" />} />
+          <Route path="/venue/academies" element={<AcademyManagementPage />} />
         </Route>
       </Route>
 
