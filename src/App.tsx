@@ -9,6 +9,7 @@ import SignupPage from './pages/auth/SignupPage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import AcademiesPage from './pages/academies/AcademiesPage'
+import MyAcademiesPage from './pages/academies/MyAcademiesPage'
 import TeamsPage from './pages/teams/TeamsPage'
 import TournamentsPage from './pages/tournaments/TournamentsPage'
 import MatchesPage from './pages/matches/MatchesPage'
@@ -44,6 +45,7 @@ function AppRoutes() {
             <Route index element={<DashboardPage />} />
             <Route path="/teams" element={<TeamsPage />} />
             <Route path="/academies" element={<AcademiesPage />} />
+            <Route path="/my-academies" element={<MyAcademiesPage />} />
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/matches" element={<MatchesPage />} />
             <Route path="/venues" element={<VenuesPage />} />
