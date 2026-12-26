@@ -6,6 +6,8 @@ import { supabase } from '../../lib/supabase'
 
 type Academy = { id: string; academy_name: string; description: string | null; address: string; city: string; approval_status: string; is_active: boolean }
 type Plan = { id: string; academy_id: string; plan_name: string; monthly_fee: number; duration_months: number; is_active: boolean }
+type QueryClient = { from: (table: string) => any }
+const db = () => { if (!supabase) throw new Error('Supabase is not configured.'); return supabase as unknown as QueryClient }
 type Enrollment = { id: string; player_id: string; academy_id: string; plan_id: string; status: string; player_note: string | null; created_at: string; profiles?: { full_name: string | null; email: string | null }; academies?: { academy_name: string }; academy_membership_plans?: { plan_name: string } }
 
 export default function AcademyManagementPage() {
@@ -31,7 +33,7 @@ export default function AcademyManagementPage() {
     setLoading(true); setError('')
     try {
       const [a, p, e] = await Promise.all([
-        supabase.from('academies').select('id,academy_name,description,address,city,approval_status,is_active').eq('owner_id', user.id).order('created_at', { ascending: false }),
+        db().from('academies').select('id,academy_name,description,address,city,approval_status,is_active').eq('owner_id', user.id).order('created_at', { ascending: false }),
         supabase.from('academy_membership_plans').select('id,academy_id,plan_name,monthly_fee,duration_months,is_active').order('created_at', { ascending: false }),
         supabase.from('academy_enrollments').select('id,player_id,academy_id,plan_id,status,player_note,created_at,profiles(full_name,email),academies(academy_name),academy_membership_plans(plan_name)').order('created_at', { ascending: false }),
       ])
