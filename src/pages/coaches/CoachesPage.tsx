@@ -14,6 +14,7 @@ export default function CoachesPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [city, setCity] = useState('')
+  const [experience, setExperience] = useState('any')
   const [selected, setSelected] = useState<Coach | null>(null)
   const [date, setDate] = useState('')
   const [message, setMessage] = useState('')
@@ -37,7 +38,7 @@ export default function CoachesPage() {
     return()=>{active=false}
   },[coaches])
   const cities = useMemo(()=>[...new Set(coaches.map(c => c.city))].sort(),[coaches])
-  const filtered = coaches.filter(c => (!city || c.city === city) && (!search || [c.full_name,c.bio ?? '',c.city,...c.sports,...c.qualifications].join(' ').toLowerCase().includes(search.toLowerCase())))
+  const filtered = coaches.filter(c => (!city || c.city === city) && (experience === 'any' || (experience === '0-2' && c.experience_years <= 2) || (experience === '3-5' && c.experience_years >= 3 && c.experience_years <= 5) || (experience === '6-10' && c.experience_years >= 6 && c.experience_years <= 10) || (experience === '10+' && c.experience_years >= 11)) && (!search || [c.full_name,c.bio ?? '',c.city,...c.sports,...c.qualifications].join(' ').toLowerCase().includes(search.toLowerCase())))
   async function submit() {
     if (!user || !selected) return
     setBusy(true); setError(''); setNotice('')
@@ -47,7 +48,7 @@ export default function CoachesPage() {
   }
   return <>
     <section className="page-heading"><div><div className="eyebrow">LEARN • TRAIN • LEVEL UP</div><h1>Find a Coach</h1><p>Discover approved coaches, review their feedback and see their weekly availability.</p></div></section>
-    <section className="coach-filters content-card"><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search coach, sport or qualification"/></label><select value={city} onChange={e=>setCity(e.target.value)} aria-label="Filter coaches by city"><option value="">All cities</option>{cities.map(c=><option key={c}>{c}</option>)}</select></section>
+    <section className="coach-filters content-card"><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search coach, sport or qualification"/></label><select value={city} onChange={e=>setCity(e.target.value)} aria-label="Filter coaches by city"><option value="">All cities</option>{cities.map(c=><option key={c}>{c}</option>)}</select><select value={experience} onChange={e=>setExperience(e.target.value)} aria-label="Filter coaches by experience"><option value="any">Any experience</option><option value="0-2">0–2 years</option><option value="3-5">3–5 years</option><option value="6-10">6–10 years</option><option value="10+">11+ years</option></select></section>
     {error && <p className="form-error" role="alert">{error}</p>}{notice && <p className="form-success" role="status">{notice}</p>}
     {loading ? <div className="content-card empty-panel">Loading coaches…</div> : filtered.length ? <section className="coach-grid">{filtered.map(coach=><article className="content-card coach-card" key={coach.id}>
       <div className="coach-avatar"><UserRound size={25}/></div><h2>{coach.full_name}</h2><p className="coach-city"><MapPin size={14}/>{coach.city}</p><p>{coach.bio || 'Sports coaching and personal training.'}</p>
